@@ -131,6 +131,19 @@ The chain overview is **no longer generated automatically** after cropping.
 
 Position #1 is always **de-obfuscate 3 times** (`PRIORITY_K = 3`), the rest sorted by match completeness; the true top scorer is badged “最清晰”, the pinned one “优先”. **Click a thumbnail** to make it the chosen result shown in the big preview; download it or “保存这张到历史”. Double-click for full-size view.
 
+### 3.12.1 Ranking rule (v1.5.0)
+
+Both single-image and per-task rankings pin six candidates first: **de-obfuscate 1, 2, 3 → obfuscate 1, 2, 3**, then the rest sorted by match score descending (ties: larger k first). The top scorer is badged “最清晰”, the pinned head “置顶”.
+
+### 3.13.1 Manual crop (v1.5.0)
+
+- Single image: “手动裁剪” opens a canvas over the original image; drag the red box / corners, then “应用裁剪并解码”. If auto-detection fails the editor opens automatically; if restoration fails or the score is < 70 a “裁剪可能不到位” hint appears.
+- Multi image: every task has a “裁剪” button that edits the crop box on that task's original image; applying re-crops and re-ranks.
+
+### 3.14 Merge (v1.5.0)
+
+After picking a result in two or more tasks, click “合并已选”: results are stitched into a grid image and stored in the in-page history; click it to view/download.
+
 ### 3.13 Task-based multi-image (v1.4.0)
 
 1. Pick images in “多图批量”, tick/untick “自动识别并裁剪”;
