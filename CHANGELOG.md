@@ -2,6 +2,19 @@
 
 All notable changes to Gilbert Obfuscator are documented in this file.
 
+## [1.6.0] – 2026-12-18
+
+### Added
+- **Confused / 非Confused 状态切换**：顶部新增分段控件（segmented control），点击即时高亮并同步右侧状态胶囊、说明文案、排行区标题与「单次执行」默认方向。Confused → 排行优先解 1/2/3；非Confused → 排行优先混 1/2/3。
+- **移动端裁剪可用**：画布改为指针事件（pointer events）+ `setPointerCapture`，触摸命中半径由 11px 提升到 26px；框外按下可直接拖出新框；`touch-action:none` 防止页面跟着滑动；画布分辨率跟随容器宽度。
+
+### Changed
+- **版式与层次**：统一 4/8/12/16/24/32 间距刻度与 8/12/16 圆角；区块改为上分隔线 + 标题左侧色条；卡片加内边距与柔和阴影；进度条与表单之间加虚线分隔；标题与说明文案行宽限制在 76ch。
+- **响应式**：新增 900px 与 720px 两档断点。手机上主按钮占满整行、其余按钮两列、下拉满行；缩略图网格按 46vw / 40vw 自适应；进度条改为纵向；灯箱与浮层边距收窄；触摸设备按钮最小高度 42px。
+- 状态切换会写入处理日志（「状态：Confused / 非Confused」）。
+
+[1.6.0]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator
+
 ## [1.5.0] – 2026-12-18
 
 ### Added
