@@ -48,6 +48,7 @@ header .sub{margin:0;color:var(--muted);font-size:13px;max-width:76ch}
 .field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,79,216,.12)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-top:var(--s4)}
 .actions .primary{min-width:120px}
+.actions .inline-chk{margin-left:4px;font-size:12.5px;color:var(--muted)}
 button{font:inherit;cursor:pointer;border-radius:var(--r1);border:1px solid var(--line);background:#fff;color:var(--text);padding:9px 15px;transition:.15s;min-height:38px}
 button:hover{border-color:#b9c1d4;background:#fafbff}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -86,14 +87,6 @@ button.ghost{font-size:12.5px;padding:5px 10px}
 .chk input{width:15px;height:15px;accent-color:var(--accent)}
 .tool-input{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:inherit}
 #cropEdit,.task-crop-canvas{display:block;max-width:100%;width:100%;border:1px solid var(--line);border-radius:var(--r1);cursor:crosshair;background:#0c0f16;touch-action:none;-webkit-user-select:none;user-select:none}
-.overlay{position:fixed;inset:0;background:rgba(12,15,22,.8);z-index:60;display:flex;align-items:center;justify-content:center;padding:22px}
-.overlay[hidden]{display:none}
-.overlay .panel{background:#fff;border-radius:12px;max-width:min(1100px,96vw);max-height:92vh;overflow:auto;padding:14px}
-.overlay .panel h3{margin:0 0 10px;font-size:15px}
-.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.pv-grid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f7f8fa}
-.pv-grid img{width:100%;display:block}
-.pv-grid figcaption{font-size:12px;color:var(--muted);padding:6px 8px;display:flex;justify-content:space-between;gap:6px;align-items:center}
 .flow{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid rgba(31,79,216,.35)}
 .flow li{position:relative;padding:5px 0 5px 16px;font-size:13px;color:var(--muted)}
 .flow li::before{content:"";position:absolute;left:-21px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
@@ -223,7 +216,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
 <div class="wrap">
   <header>
     <h1>图像混淆 / 解混淆器 · Gilbert 曲线</h1>
-    <p class="sub">Gilbert 空间填充曲线置换 · 1–100 次叠加 · 单图 / 多图一条龙 · 纯本地离线运算，图片不上传</p>
+    <p class="sub">Gilbert 曲线置换 · 单图 / 多图一条龙 · 纯本地离线，图片不上传</p>
   </header>
 
   <section class="card">
@@ -260,27 +253,20 @@ button.ghost{font-size:12.5px;padding:5px 10px}
     </div>
 
     <div class="state-bar" role="group" aria-label="输入图片状态">
-      <span class="lb">当前图片状态</span>
+      <span class="lb">图片状态</span>
       <div class="seg" id="modeSeg" role="radiogroup" aria-label="Confused 或 非Confused">
         <button type="button" data-mode="confused" aria-pressed="true"><span class="dot"></span>Confused</button>
         <button type="button" data-mode="plain" aria-pressed="false"><span class="dot"></span>非Confused</button>
       </div>
-      <span class="state-pill" id="modePill">Confused</span>
-      <span class="hint-inline" id="modeHint">手动次数 N 可自行设置</span>
-      <p class="state-rule" id="modeRule">规则：所有基础操作均基于第一版 Confused 状态（首次载入的图）；若下一步标记为 Confused，则基于当前图继续操作；若已处于 Confused，再次点 Confused / 非Confused 视为新的情况（基准重置为首次载入的图）。</p>
+      <span class="hint-inline" id="modeHint">手动次数 N 可自行设置 · 基础操作基于首载图，标为 Confused 则基于当前图继续，已 Confused 再点视为新情况重置</span>
     </div>
 
     <div class="actions">
       <button id="btnSmart" class="primary">一键解码</button>
       <button id="btnManualCrop">手动裁剪</button>
+      <button id="btnSingleN">解混淆 N 次</button>
       <button id="btnAuto">生成链一览</button>
-      <button id="btnDecN">解混淆 N 次</button>
-      <button id="btnEncN">混淆 N 次</button>
-    </div>
-
-    <div class="opt-lines">
-      <label class="opt-line"><input type="checkbox" id="optCrop" checked> 自动识别并裁剪（截图中的多余黑边 / 文字先切掉再解码）</label>
-      <label class="opt-line"><input type="checkbox" id="optOneCut"> 自动截混淆图（只解 1 次，不跑 1–R 全量候选与自动模式）</label>
+      <label class="chk inline-chk"><input type="checkbox" id="optCrop" checked> 自动识别并裁剪</label>
     </div>
 
     <div class="progress">
@@ -385,7 +371,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
     <p class="hint">来自「解码排行」选定结果、裁剪结果、「保存这张到历史」或任务结果的图片；点击可直接查看大图并下载。历史只保存在内存（不写入 localStorage），关闭网站后全部清空。</p>
   </section>
 
-  <section class="group" id="batchSec">
+  <section class="group" id="batchSec" hidden>
     <div class="group-head">
       <h2>多图批量</h2>
       <span class="muted" id="batchNote">选多张图片 → 一键处理：每张按检测出的图块生成一个任务</span>
@@ -446,13 +432,6 @@ button.ghost{font-size:12.5px;padding:5px 10px}
   </div>
 </div>
 
-<div class="overlay" id="pickOverlay" hidden>
-  <div class="panel">
-    <h3 id="pvTitle">已选预览</h3>
-    <div class="pv-grid" id="pvGrid"></div>
-    <div style="margin-top:10px;text-align:right"><button id="pvClose">关闭</button></div>
-  </div>
-</div>
 
 <script>
 /* ======================================================================
@@ -715,7 +694,9 @@ const $ = (s) => document.querySelector(s);
    非Confused（未混淆）→ 混 1/2/3 先、解 1/2/3 后。其余保持传入顺序（调用前已按分数排好） */
 function pinnedOrder(list){
   const confused = state.mode !== 'plain';
-  const seq = confused ? PINNED : PINNED.slice().reverse();
+  const seq = confused
+    ? PINNED
+    : [['enc',1],['enc',2],['enc',3],['dec',1],['dec',2],['dec',3]];
   const head = [], used = new Set();
   for (const [act, k] of seq){
     const c = list.find(x => x.action === act && x.k === k && !used.has(x));
@@ -746,7 +727,7 @@ function rangeK(){
 function updateRangeLabels(){
   const K = rangeK();
   const b = document.getElementById('btnAuto');
-  if (b) b.textContent = '生成链一览（1–' + K + ' 混淆 + 1–' + K + ' 解混淆）';
+  if (b) b.textContent = '生成链一览';
   const f = document.getElementById('fwdSub');
   if (f) f.textContent = '第 1 次 → 第 ' + K + ' 次（逐次叠加）';
   const r = document.getElementById('revSub');
@@ -759,8 +740,7 @@ function setProgress(p, msg){
 function setBusyUI(on){
   $('#btnAuto').disabled = on;
   $('#btnSmart').disabled = on;
-  $('#btnDecN').disabled = on;
-  $('#btnEncN').disabled = on;
+  $('#btnSingleN').disabled = on;
   $('#btnBatchRun').disabled = on;
 }
 
@@ -785,6 +765,7 @@ function resetWorkingToOrigin(){
   state.order = gilbertOrder(o.W, o.H);
   state.L = goldenStep(o.W * o.H);
   state.autoCands = []; state.autoBest = null;
+  $('#autoSec').hidden = true; $('#autoGrid').innerHTML = ''; $('#single').hidden = true;
   $('#fileInfo').textContent = '基准已重置为首次载入的原图 ' + o.W + '×' + o.H + ' · L=' + state.L;
 }
 function setMode(mode, silent){
@@ -819,7 +800,7 @@ function setMode(mode, silent){
     b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
   });
   const t = MODE_TEXT[state.mode];
-  const pill = $('#modePill'); if (pill) pill.textContent = t.pill;
+  updateSingleLabel();
   const at = $('#autoTitle');
   if (at) at.textContent = state.mode === 'plain'
     ? '解码排行（混 1/2/3 · 解 1/2/3 置顶 · 非Confused）'
@@ -830,6 +811,13 @@ function setMode(mode, silent){
     note.textContent = t.pill + ' · ' + note.textContent;
   }
 }
+function updateSingleLabel(){
+  const b = $('#btnSingleN');
+  if (!b) return;
+  const n = clamp(parseInt(($('#layers') || {}).value, 10) || 1, 1, MAX_K);
+  const dir = state.mode === 'plain' ? '混淆' : '解混淆';
+  b.textContent = dir + ' ' + n + ' 次';
+}
 function initMode(){
   const seg = $('#modeSeg');
   if (!seg) return;
@@ -839,7 +827,7 @@ function initMode(){
     setMode(b.dataset.mode);
   });
   state.mode = 'confused';
-  const pill = $('#modePill'); if (pill) pill.textContent = 'Confused';
+  updateSingleLabel();
 }
 
 /* 与原图逐像素比对（RGB 完全一致才算同像素） */
@@ -1513,7 +1501,6 @@ async function downloadSheet(grid, name){
 const historyStore = [];   /* 仅内存：关闭网页即清空（不写 localStorage / sessionStorage） */
 const trainSamples = [];   /* 评分与修正样本（仅裁剪框 / 分数 / 备注，不含图片） */
 let batchItems = [];
-let pvItems = [];
 
 function updatePickNote(){
   const el = $('#pickedNote');
@@ -1530,30 +1517,6 @@ function candidateToItem(c, i){
   return { label: '#' + (i + 1) + ' · ' + actionLabel(c), score: c.score,
            url: toURL(data, state.W, state.H, state.W), thumb: c.url,
            download: 'obf_pick_' + c.action + '_' + String(c.k).padStart(2, '0') + '.png', kind: 'auto' };
-}
-function openPreview(items, title){
-  if (!items.length){ setProgress(0, '请先勾选要预览的结果'); return; }
-  pvItems = items;
-  $('#pvTitle').textContent = title || ('已选预览（' + items.length + ' 张）');
-  const g = $('#pvGrid'); g.innerHTML = '';
-  items.forEach((it) => {
-    const fig = document.createElement('figure');
-    const img = document.createElement('img'); img.src = it.url; img.alt = it.label || '';
-    const cap = document.createElement('figcaption');
-    const sp = document.createElement('span');
-    sp.textContent = (it.label || '') + (it.score !== undefined ? (' · ' + Number(it.score).toFixed(1) + ' 分') : '');
-    const b = document.createElement('button'); b.textContent = '保存到历史';
-    b.onclick = () => { historyStore.push(Object.assign({}, it, { time: Date.now() })); renderHistory(); setProgress(1, '已保存到网页历史（' + historyStore.length + ' 条）'); };
-    cap.appendChild(sp); cap.appendChild(b);
-    fig.appendChild(img); fig.appendChild(cap);
-    g.appendChild(fig);
-  });
-  $('#pickOverlay').hidden = false;
-}
-function previewPicked(){
-  const pk = pickedCandidates();
-  if (!pk.length){ setProgress(0, '请先在结果卡片右上角勾选要预览的候选'); return; }
-  openPreview(pk.map(({ c, i }) => candidateToItem(c, i)), '已选预览（' + pk.length + ' 张）');
 }
 function savePickedToHistory(){
   const pk = pickedCandidates();
@@ -1777,15 +1740,6 @@ async function applyManualCrop(){
 
 /* ----- 衔接流程（一键解码后按「自动截混淆图」选项继续） ----- */
 async function continueChain(){
-  const once = !!(document.getElementById('optOneCut') && document.getElementById('optOneCut').checked);
-  if (once){
-    const t0 = performance.now();
-    await runAutoDecode({ once: true });
-    const c = state.autoBest || (state.autoCands && state.autoCands[0]);
-    flowLog('② 自动截混淆图（仅解 1 次）', c ? ('只执行一次解混淆：' + actionLabel(c) + ' · ' + c.score.toFixed(2) + ' 分 · ' + Math.round(performance.now() - t0) + ' ms') : '未生成结果');
-    setProgress(1, '自动截混淆图完成（仅解混淆 1 次）· 点选结果即可保存');
-    return;
-  }
   const t0 = performance.now();
   await runAutoDecode();
   const bestC = state.autoBest || (state.autoCands && state.autoCands[0]);
@@ -1839,10 +1793,12 @@ function batchRender(){
   const list = $('#batchList');
   if (!list) return;
   list.innerHTML = '';
+  const sec = $('#batchSec');
   if (!batchItems.length){
-    list.innerHTML = '<div class="empty">尚未添加图片。选图后点「一键处理」，每张图会按检测到的图块生成一个任务；点开任务即开始解码并按完整度排行。</div>';
+    if (sec) sec.hidden = true;
     return;
   }
+  if (sec) sec.hidden = false;
   const doneN = batchItems.filter(t => t.status === 'ready').length;
   $('#batchNote').textContent = '共 ' + batchItems.length + ' 个任务 · 已就绪 ' + doneN + ' 个 · 点开任务即解码并按完整度排行';
   batchItems.forEach((t, i) => list.appendChild(taskEl(t, i)));
@@ -2246,8 +2202,8 @@ updateRangeLabels();
 $('#btnAuto').addEventListener('click', runAuto);
 $('#btnSmart').addEventListener('click', runSmart);
 $('#btnManualCrop').addEventListener('click', () => openManualCrop());
-$('#btnDecN').addEventListener('click', () => runSingle('dec'));
-$('#btnEncN').addEventListener('click', () => runSingle('enc'));
+$('#btnSingleN').addEventListener('click', () => runSingle(state.mode === 'plain' ? 'enc' : 'dec'));
+$('#layers').addEventListener('input', updateSingleLabel);
 $('#btnPickSave').addEventListener('click', savePickedToHistory);
 $('#btnClearHist').addEventListener('click', () => { historyStore.length = 0; renderHistory(); setProgress(0, '网页历史已清空'); });
 document.querySelectorAll('#starRow button').forEach(b => b.addEventListener('click', () => { state.rating = Number(b.dataset.v); drawStars(); }));
@@ -2256,8 +2212,6 @@ $('#btnExportTrain').addEventListener('click', exportTraining);
 $('#btnApplyCrop').addEventListener('click', applyManualCrop);
 $('#btnBatchRun').addEventListener('click', batchRun);
 $('#btnBatchMerge').addEventListener('click', mergeChosen);
-$('#pvClose').addEventListener('click', () => { $('#pickOverlay').hidden = true; });
-$('#pickOverlay').addEventListener('click', (e) => { if (e.target === $('#pickOverlay')) $('#pickOverlay').hidden = true; });
 
 $('#dlFlow').addEventListener('click', () => {
   const txt = window.__flowText || '（暂无日志）';
@@ -2271,7 +2225,7 @@ $('#dlAuto').addEventListener('click', () => downloadSheet($('#autoGrid'), 'obf_
 
 $('#lbClose').addEventListener('click', () => { $('#lightbox').hidden = true; });
 $('#lightbox').addEventListener('click', (e) => { if (e.target === $('#lightbox')) $('#lightbox').hidden = true; });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ $('#lightbox').hidden = true; var _po = $('#pickOverlay'); if (_po) _po.hidden = true; } });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#lightbox').hidden = true; });
 })();
 </script>
 </body>
