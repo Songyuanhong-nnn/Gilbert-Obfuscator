@@ -17,7 +17,7 @@ Gilbert 空间填充曲线像素置换 · 单文件 HTML · 1–100 次叠加 ·
 [Deutsch](docs/i18n/de.md) · [Français](docs/i18n/fr.md) · [Español](docs/i18n/es.md) ·
 [Português](docs/i18n/pt.md) · [Русский](docs/i18n/ru.md) · [العربية](docs/i18n/ar.md)
 
-[立即使用](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html) · [项目主页](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/) · [使用手册](docs/USAGE.md) · [算法说明](docs/ALGORITHM.md) · [更新日志](CHANGELOG.md)
+[网页内直接运行](https://songyuanhong-nnn.github.io/gilbert-obfuscator/) · [项目主页](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/) · [独立工具页](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html) · [使用手册](docs/USAGE.md) · [算法说明](docs/ALGORITHM.md) · [更新日志](CHANGELOG.md)
 
 </div>
 
@@ -38,9 +38,9 @@ Gilbert Obfuscator 是一个**单文件、纯本地**的图片混淆 / 解混淆
 
 | 模块 | 能力 |
 |---|---|
-| 自动模式 | 混淆链 1 → 100 次、解混淆链 1 → 100 次，200 张缩略图一览；第 100 次逆解 100% 还原原图 |
-| 自动解码 | 候选 201 个（原样 1 + 混淆 1–100 + 解混淆 1–100），按清晰度 MAD 排序，一键给出最清晰结果 |
-| 截图解码 | 识别截图中的混淆块 → 原始像素裁剪（不缩放）→ 1–100 次解混淆取最优；不成立时 ±1 / ±2 边界微调 |
+| 自动模式 | 混淆链 1 → R 次、解混淆链 1 → R 次（R = 自动范围：默认 20 → 40 张；可选 16 / 100，100 → 200 张）；第 R 次逆解 100% 还原原图 |
+| 自动解码 | 候选 1 + 2R 个（默认 20 → 41 个：原样 1 + 混淆 1–20 + 解混淆 1–20；R = 100 → 201 个），按清晰度 MAD 排序，一键给出最清晰结果 |
+| 截图解码 | 识别截图中的混淆块 → 原始像素裁剪（不缩放）→ 1–R 次解混淆取最优（默认 1–20，上限 100）；不成立时 ±1 / ±2 边界微调。裁剪后自动接力：输入替换为裁剪图 → 自动解码 → 自动模式，全程写入处理日志 |
 | 单次模式 | 手动混淆 N 次 / 解混淆 N 次（N = 1–100） |
 | 图像输入 | 拖放、选择文件、Ctrl+V 粘贴；PNG / JPG / WebP |
 | 输出 | 无损 PNG：单张、最优结果、裁剪块、4 列拼版一览图 |
@@ -48,7 +48,7 @@ Gilbert Obfuscator 是一个**单文件、纯本地**的图片混淆 / 解混淆
 
 ## 快速开始
 
-1. 打开在线版 <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>，或克隆仓库后直接双击 `index.html`（无需服务器、无需构建、无需联网）。
+1. 打开在线版 <https://songyuanhong-nnn.github.io/gilbert-obfuscator/>（网页内嵌运行）或 <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>，或克隆仓库后直接双击 `index.html`（无需服务器、无需构建、无需联网）。
 2. 拖入图片（或 Ctrl+V 粘贴截图）。
 3. 选择操作：**自动模式**（双向全览）/ **自动解码**（找最清晰）/ **截图解码**（截图裁剪 + 解码）/ **单次**（手动 N 次）。
 

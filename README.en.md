@@ -16,7 +16,7 @@ Gilbert space-filling curve pixel permutation · single HTML file · 1–100 rou
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) ·
 [Deutsch](docs/i18n/de.md) · [Français](docs/i18n/fr.md) · [Español](docs/i18n/es.md) · [Português](docs/i18n/pt.md) · [Русский](docs/i18n/ru.md) · [العربية](docs/i18n/ar.md)
 
-[Open the app](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html) · [Project site](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/) · [Manual](docs/USAGE.en.md) · [Algorithm](docs/ALGORITHM.md) · [Changelog](CHANGELOG.md)
+[Run in-browser](https://songyuanhong-nnn.github.io/gilbert-obfuscator/) · [Project site](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/) · [Standalone app](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html) · [Manual](docs/USAGE.en.md) · [Algorithm](docs/ALGORITHM.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -37,9 +37,9 @@ Gilbert Obfuscator is a **single-file, fully local** image obfuscation / de-obfu
 
 | Module | Capability |
 |---|---|
-| Auto mode | Obfuscation chain 1 → 100 and de-obfuscation chain 1 → 100, 200 thumbnails in one view; the 100th reverse step restores 100% of the original |
-| Auto decode | 201 candidates (1 original + 100 obfuscate + 100 de-obfuscate) ranked by sharpness (MAD) |
-| Screenshot decode | Detects the scrambled block in a screenshot → crops at original pixels (no scaling) → tries 1–100 de-obfuscation rounds → ±1 / ±2 px edge refinement |
+| Auto mode | Obfuscation chain 1 → R and de-obfuscation chain 1 → R (R = auto range: default 20 → 40 thumbnails; 16 / 100 selectable, 100 → 200); the R-th reverse step restores 100% |
+| Auto decode | 1 + 2R candidates (default 20 → 41: original 1 + obfuscate 1–20 + de-obfuscate 1–20; R = 100 → 201) ranked by sharpness (MAD) |
+| Screenshot decode | Detects the scrambled block in a screenshot → crops at original pixels (no scaling) → tries 1–R de-obfuscation rounds (default 1–20, max 100) → ±1 / ±2 px edge refinement. After cropping it chains automatically: input replaced by the crop → auto decode → auto mode, all recorded in a processing log |
 | Single mode | Manual obfuscate N / de-obfuscate N times (N = 1–100) |
 | Input | Drag & drop, file picker, Ctrl+V paste; PNG / JPG / WebP |
 | Output | Lossless PNG: single frame, best result, cropped block, 4-column overview sheet |
@@ -47,7 +47,7 @@ Gilbert Obfuscator is a **single-file, fully local** image obfuscation / de-obfu
 
 ## Quick start
 
-1. Open <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>, or clone the repo and double-click `index.html` (no server, no build, no internet).
+1. Open <https://songyuanhong-nnn.github.io/gilbert-obfuscator/> (tool embedded in the page) or <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>, or clone the repo and double-click `index.html` (no server, no build, no internet).
 2. Drop an image (or paste a screenshot with Ctrl+V).
 3. Pick an action: **Auto mode** / **Auto decode** / **Screenshot decode** / **Single mode**.
 

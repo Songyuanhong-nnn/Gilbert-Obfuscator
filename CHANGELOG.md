@@ -2,6 +2,46 @@
 
 All notable changes to Gilbert Obfuscator are documented in this file.
 
+## [1.3.0] – 2026-12-18
+
+### Added / Changed
+- **Auto-decode display order**: the result grid now always puts **#1 = original image**, **#2 = de-obfuscate once**, and the rest sorted by match completeness (sharpness score) descending. The best candidate is still shown in the top preview and the “最优 / 并列最优” badge.
+- **候选多选 · 预览 · 网页历史**: every auto-decode card gets a pick checkbox; “预览已选” opens a multi-image overlay; “保存到历史” stores full-resolution decoded images in an in-memory list (`historyStore`, no localStorage/sessionStorage — cleared when the page closes). History cards open the decoded image in the lightbox with download; “清空历史” clears.
+- **自动截混淆图**: new checkbox near the progress bar; when checked, the post-crop chain (“自动还原”) only performs **one single de-obfuscation pass** (2 candidates: original + de-obfuscate ×1) and skips the 1–R candidate sweep and auto mode. “自动还原（按当前选项）” button added to the crop result panel.
+- **裁剪预期效果评分 + 训练数据**: 1–5 star rating, low-score flag (≤2 or checkbox), correction note; records {autoRect, finalRect, rating, low, ok, k, mad, image dims} in memory; export JSON (`导出训练数据`) for later model/rule optimisation; low-score samples tracked separately.
+- **网页内手动裁剪编辑**: canvas crop editor on the original screenshot (drag box / drag corners), live x/y/w/h readout, “用此框裁剪并解码” re-crops, re-decodes and re-runs the chain.
+- **批量一条龙（多图）**: multi-file picker, optional auto crop toggle, one-click process all (recognise → crop → decode, or whole-image decode), per-item cards with preview / download, multi-select and “保存勾选到历史”.
+- Fixed: `continueChain` was invoked while `state.busy` was still true from manual-crop / auto-restore wrappers (would early-return); busy is now released before the chain starts.
+
+[1.3.0]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator
+
+## [1.2.0] – 2026-12-18
+
+### Changed
+- **Default range is now 20 (upper bound stays 100)**: added `DEFAULT_K = 20` alongside `MAX_K = 100`, plus a new “自动范围（默认 20 · 上限 100）” selector with 16 / 20 / 100.
+  - Auto mode: default 1–20 + 1–20 (40 thumbnails); pick 100 for the full 1–100 (200 thumbnails).
+  - Auto decode: default 41 candidates (1 + 20 + 20); pick 100 → 201.
+  - Screenshot decode: de-obfuscation search follows the range (`scanShot(..., kLimit)`), default 1–20.
+  - Manual single mode N stays 1–100. Labels and “restored at round N” checks follow the selected range.
+- **Embedded runnable site**: the project landing page (repo `docs/index.html` and the HuiYE personal-site sub-site `gilbert-obfuscator/`) now embeds the full tool in-page via iframe, so visitors can run it directly from the website. Personal main site (HuiYE) project & sub-site cards and the root profile site (Songyuanhong-nnn.github.io) gained entries.
+- **Releases**: no new release for 1.2.0 — GitHub Releases stays at `v1.1.0` (with `GilbertObfuscator-v1.1.0.html`); v1.2.0 ships via `main` + websites.
+- Docs: `docs/RELEASE_NOTES_v1.2.0.md` (processing log), README / USAGE / ALGORITHM updated.
+
+[1.2.0]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator
+
+## [1.1.0] – 2026-12-18
+
+### Added
+- **截图解码后的自动衔接流程**：裁剪完成后，输入图片由原图替换为裁剪图（`state.data / W / H / order / L` 全部重算），随后按顺序自动执行 ① 裁剪并替换输入 → ② 自动解码（搜索最清晰，201 候选）→ ③ 自动模式（1–100 混淆链 + 1–100 解混淆链，200 张一览）。
+- **处理日志（状态追踪）**：新增带时间戳的步骤日志面板与「复制日志」按钮；每步完成写入一条记录（裁剪框与尺寸 / 最优候选与清晰度 / 链规模与耗时）。
+- 结果区不再互相隐藏（截图解码 / 自动解码 / 自动模式同时可见），以配合衔接流程。
+- `docs/RELEASE_NOTES_v1.1.0.md`（本轮处理日志）。
+
+### Changed
+- `buildSource()` 换图时清空并隐藏处理日志。
+
+[1.1.0]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator/releases/tag/v1.1.0
+
 ## [1.0.0] – 2026-12-18
 
 First public release.

@@ -31,6 +31,8 @@ Gilbert Obfuscator runs from a single file: double-click `index.html` (or open <
 
 ### 3.1 Auto mode
 
+> The range comes from the “自动范围” selector: default 20 (1–20 obfuscate + 1–20 de-obfuscate = 40 thumbnails); 16 or 100 selectable (100 → 200 thumbnails).
+
 - **Obfuscation chain**: rounds 1 → 100 (applied cumulatively).
 - **De-obfuscation chain**: starting from the 100-round result, undo one round at a time: de-obfuscate 1 … 100 (the 100th restores the original).
 - Each card shows its index and “match with original”; the 100th card shows “Restored ✓ 100%”.
@@ -39,6 +41,8 @@ Gilbert Obfuscator runs from a single file: double-click `index.html` (or open <
 - On large images at original size, 100 rounds takes a while (every thumbnail is generated).
 
 ### 3.2 Auto decode
+
+> Candidates = 1 + 2R: default R=20 → 41; 16 → 33; 100 → 201.
 
 - 201 candidates: original (1) + obfuscate 1–100 + de-obfuscate 1–100.
 - Score: MAD (mean absolute RGB difference between adjacent pixels, 0–255); sharpness = 100 × (1 − MAD/255).
@@ -68,11 +72,48 @@ Failure messages:
 - “未检测到混淆纹理区域” → no candidate found (busy background / tiny image / text glued to the image)
 - “已定位图块，但解混淆 1–100 次均未见清晰化” → the block was rescaled/compressed, or was never obfuscated
 
+### 3.5 Chained flow after cropping (v1.1.0)
+
+Once screenshot decode yields a cropped block, the tool proceeds automatically in order and records every step in the “Processing log (state tracking)” panel:
+
+1. **Crop & replace input** — the original image is replaced by the cropped block (width/height, Gilbert order and L recomputed); all following steps use the crop;
+2. **Auto decode** — ranks the 201 candidates on the crop;
+3. **Auto mode** — builds the 1→100 obfuscation and de-obfuscation chains on the crop (200 thumbnails).
+
+The log sits right below the screenshot-decode panel, timestamping each result (crop rect, best candidate & sharpness, chain sizes & timings); “复制日志” copies it. If no block is detected (no crop), the chain does not start.
+
 ### 3.4 Single mode
 
 - Set “Manual count N” (1–100)
 - **Obfuscate N times**: shift +N×L
 - **De-obfuscate N times**: if the loaded image was obfuscated N times with the same algorithm, this is the original
+
+### 3.6 Auto-decode display order (v1.3.0)
+
+The result grid is no longer a plain score sort: **position #1 is always the original image**, **#2 is always de-obfuscate once**, and the rest are ordered by match completeness (sharpness score = 100 × (1 − MAD/255)) descending. The actual top-scoring candidate is still shown in the big preview and the “最优 / 并列最优” badge.
+
+### 3.7 Multi-select · preview · in-page history
+
+- Each auto-decode card has a checkbox; “预览已选” opens a multi-image preview overlay, “保存到历史” stores the picked results (full-resolution PNG data) in the **in-page history**.
+- History cards open the decoded image in the lightbox with download; “清空历史” clears it.
+- History lives in memory only (no localStorage / sessionStorage) and **is cleared when the page closes**.
+
+### 3.8 自动截混淆图 (de-obfuscate once)
+
+- With the “自动截混淆图” checkbox ticked, “自动还原（按当前选项）” performs **one** de-obfuscation pass only (candidates: original + de-obfuscate ×1) — no 1–R sweep, no auto mode; the log records “② 自动截混淆图（仅解 1 次）”.
+- Unticked: auto restore = auto decode (1–R) + auto mode, as before.
+
+### 3.9 Rating · training data · manual crop
+
+- The crop result area adds “裁剪预期效果评分”: 1–5 stars, low-score flag (≤2 stars counts as low), correction note. Samples record `{autoRect, finalRect, rating, low, ok, k, mad, dims}` (no pixels).
+- “导出训练数据” downloads JSON (`gilbert_training_samples_*.json`); low-score samples are tagged `low:true` for later optimisation.
+- “手动裁剪编辑” is a canvas crop editor over the original screenshot: drag to move, drag corners to resize, live x/y/w/h; “用此框裁剪并解码” re-crops, re-decodes and continues the chain.
+
+### 3.10 Batch pipeline (multi-image)
+
+- Pick several images at once in “批量一条龙” (untick “自动识别并裁剪” to decode whole images only).
+- “一键处理全部” processes each: recognise → (optional) crop → search de-obfuscation with the auto range → result card; cards show crop size / rounds / match score, independent from the single-image flow.
+- Tick cards and “保存勾选到历史”, or click a card to view/download.
 
 ## 4. Parameters & output
 
