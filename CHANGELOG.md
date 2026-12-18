@@ -2,6 +2,18 @@
 
 All notable changes to Gilbert Obfuscator are documented in this file.
 
+## [1.7.0] – 2026-12-18
+
+### Changed
+- **上传入口合并**：移除「多图批量」区重复的「选择图片」按钮与第二个文件框；顶部单一上传框支持多选——选 1 张走单图流程，选多张自动进多图任务并立即识别（复用同一「自动识别并裁剪」开关）。
+- **算法同源说明下移**：从页头移出，改为页尾独立 Section「算法同源说明」。
+- **默认值**：手动次数 N 默认 4 → 1；自动范围默认 20 → 16，新增 8 选项（8 / 16 / 20 / 100）。
+- **「单次执行 + 下拉」改为两个直接按钮**「解混淆 N 次」「混淆 N 次」，不再二次展开。
+- 状态栏说明改为「手动次数 N 可自行设置」，并补充状态规则一行：基础操作均基于第一版 Confused 状态；下一步标记为 Confused 则基于当前图继续；已 Confused 再次点击 Confused / 非Confused 视为新的情况（基准重置为首次载入图）。
+- 新载入图片自动回到 Confused 状态。
+
+[1.7.0]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator
+
 ## [1.6.0] – 2026-12-18
 
 ### Added
