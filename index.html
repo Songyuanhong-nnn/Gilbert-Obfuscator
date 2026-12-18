@@ -229,7 +229,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       <div class="auto-best-info" id="autoBestInfo"></div>
     </div>
     <div class="grid" id="autoGrid"></div>
-    <p class="hint">点选任意一张缩略图即作为「已选结果」在左侧大图展示，可下载或保存到网页历史；双击缩略图看原尺寸大图。排行口径：匹配完整度 = 100 × (1 − MAD/255)，MAD 为相邻像素（水平 + 垂直）RGB 平均绝对差（0–255），越高越清晰。候选 = 原样 1 + 混淆 1–R 次 + 解混淆 1–R 次（R 取上方「自动范围」：默认 20 → 41 个；可选 16 / 100 → 201 个），并列阈值 0.01 分。若输入是 xiaofanqiehunxiao.com 混淆过的图（同尺寸、未经微信等二次压缩/缩放），对应次数的「解混淆 k 次」会排在最前并 100% 还原。全部计算在本机浏览器内完成，未发起任何网络请求（CSP 已禁止连接）。</p>
+    <p class="hint">排行顺序：**「解混淆 3 次」固定置顶**，其后按匹配完整度从高到低（分数并列时解混淆次数大者在前）。点选任意一张缩略图即作为「已选结果」在左侧大图展示，可下载或保存到网页历史；双击缩略图看原尺寸大图。分数最高的那张仍会标「最清晰」徽标，可能与置顶项不同。排行口径：匹配完整度 = 100 × (1 − MAD/255)，MAD 为相邻像素（水平 + 垂直）RGB 平均绝对差（0–255），越高越清晰。候选 = 原样 1 + 混淆 1–R 次 + 解混淆 1–R 次（R 取上方「自动范围」：默认 20 → 41 个；可选 16 / 100 → 201 个），并列阈值 0.01 分。若输入是 xiaofanqiehunxiao.com 混淆过的图（同尺寸、未经微信等二次压缩/缩放），对应次数的「解混淆 k 次」会排在最前并 100% 还原。全部计算在本机浏览器内完成，未发起任何网络请求（CSP 已禁止连接）。</p>
   </section>
 
   <section class="group" id="shotSec" hidden>
@@ -372,6 +372,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
    ====================================================================== */
 const MAX_K = 100;      /* 上限：最大混淆 / 解混淆次数 */
 const DEFAULT_K = 20;   /* 默认：自动模式 / 自动解码 / 截图解码的范围（上限仍为 MAX_K=100） */
+const PRIORITY_K = 3;   /* 排行置顶：优先展示「解混淆 3 次」 */
 
 function gilbertOrder(W, H){
   const N = W * H;
@@ -1128,11 +1129,10 @@ async function runAutoDecode(opts){
   const tiedN = list.filter(c => top - c.score <= AUTO_TOL).length;
   const bestC = list[0];
 
-  /* 展示序（按你此前指定）：第 1 位「原图」、第 2 位「解混淆 1 次」，其余按匹配完整度降序 */
-  const noneC = list.find(c => c.action === 'none');
-  const dec1C = list.find(c => c.action === 'dec' && c.k === 1);
-  const rest = list.filter(c => c !== noneC && c !== dec1C);
-  const disp = (noneC ? [noneC] : []).concat(dec1C ? [dec1C] : [], rest);
+  /* 展示序：第 1 位固定「解混淆 3 次」（PRIORITY_K），其余按匹配完整度降序 */
+  const pri = list.find(c => c.action === 'dec' && c.k === PRIORITY_K);
+  const rest = list.filter(c => c !== pri);
+  const disp = (pri ? [pri] : []).concat(rest);
 
   state.autoCands = disp;
   state.autoBest = bestC;
@@ -1146,12 +1146,12 @@ async function runAutoDecode(opts){
   updatePickNote();
 
   const total = once ? 2 : (1 + rangeK() * 2);
-  $('#autoNote').textContent = (once ? '自动截混淆图（仅解 1 次）· ' : '') + total + ' 个候选 · 原图 / 解 1 次固定在前，其余按完整度降序 · 最高 ' + top.toFixed(2) + ' 分' + (tiedN > 1 ? ' · 并列 ' + tiedN + ' 张' : '') + ' · 点选一张作为结果';
+  $('#autoNote').textContent = (once ? '自动截混淆图（仅解 1 次）· ' : '') + total + ' 个候选 · 解 3 次置顶，其余按完整度降序 · 最高 ' + top.toFixed(2) + ' 分' + (tiedN > 1 ? ' · 并列 ' + tiedN + ' 张' : '') + ' · 点选一张作为结果';
   $('#autoSec').hidden = false;
 
-  await showAutoBest(bestC, tiedN);
+  await showAutoBest(disp[0] || bestC, tiedN, 0);
   if (once) setProgress(1, '自动截混淆图完成（仅解混淆 1 次）· ' + actionLabel(bestC) + ' · ' + bestC.score.toFixed(2) + ' 分');
-  else setProgress(1, '自动解码完成 · 最优：' + actionLabel(bestC) + ' · ' + bestC.score.toFixed(2) + ' 分');
+  else setProgress(1, '解码排行完成 · 首位：' + actionLabel(disp[0] || bestC) + ' · 最高分：' + actionLabel(bestC) + ' ' + bestC.score.toFixed(2) + ' 分');
   state.busy = false; setBusyUI(false);
 }
 
@@ -1573,8 +1573,11 @@ function taskCandidates(task){
     const m = madScore(cur, w, h, st);
     out.push({ action: 'dec', k, mad: m.mad, score: m.score, url: thumbURL(cur, w, h, 160) });
   }
-  /* 排行：完整度（清晰度分）从高到低；分数并列时解混淆次数大者优先 */
+  /* 排行：解混淆 3 次优先置顶，其余按完整度从高到低；分数并列时次数大者优先 */
   const ranked = out.slice().sort((a, b) => {
+    const pa = (a.action === 'dec' && a.k === PRIORITY_K) ? 0 : 1;
+    const pb = (b.action === 'dec' && b.k === PRIORITY_K) ? 0 : 1;
+    if (pa !== pb) return pa - pb;
     if (Math.abs(b.score - a.score) > 0.01) return b.score - a.score;
     return b.k - a.k;
   });
@@ -1674,7 +1677,8 @@ function taskPaint(t, body){
 
   const grid = document.createElement('div');
   grid.className = 'grid';
-  const best = t.cands.ranked[0];
+  const topScore = Math.max.apply(null, t.cands.ranked.map(c => c.score));
+  const priC = t.cands.ranked[0];
   t.cands.ranked.forEach((c, idx) => {
     const el = document.createElement('div');
     el.className = 'thumb' + (t.chosen && t.chosen.action === c.action && t.chosen.k === c.k ? ' task-pick' : '');
@@ -1684,8 +1688,10 @@ function taskPaint(t, body){
     const bb = document.createElement('span'); bb.className = 'stat' + (idx === 0 ? ' ok' : ''); bb.textContent = c.score.toFixed(1) + ' 分';
     meta.appendChild(a); meta.appendChild(bb);
     el.appendChild(im2); el.appendChild(meta);
-    if (c === best){
+    if (Math.abs(topScore - c.score) <= 0.01){
       const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '最清晰'; el.appendChild(bd);
+    } else if (c === priC){
+      const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '优先'; el.appendChild(bd);
     }
     el.addEventListener('click', () => {
       const data = taskCandidateData(t, c);
@@ -1718,7 +1724,7 @@ async function taskDecode(t, body){
   }
   t.decoding = false;
   batchRender();
-  if (t.cands) setProgress(1, '任务 #' + (batchItems.indexOf(t) + 1) + ' 解码完成 · 最清晰 ' + taskLabel(t.cands.ranked[0]) + ' · ' + t.cands.ranked[0].score.toFixed(2) + ' 分');
+  if (t.cands) setProgress(1, '任务 #' + (batchItems.indexOf(t) + 1) + ' 解码完成 · 首位 ' + taskLabel(t.cands.ranked[0]) + ' · ' + t.cands.ranked[0].score.toFixed(2) + ' 分');
 }
 
 function batchPickFiles(files){

@@ -129,7 +129,7 @@ The chain overview is **no longer generated automatically** after cropping.
 
 ### 3.12 Ranking and picking a result
 
-Position #1 is the original image, #2 is de-obfuscate once, the rest are sorted by match completeness. **Click a thumbnail** to make it the chosen result shown in the big preview; download it or “保存这张到历史”. Double-click for full-size view.
+Position #1 is always **de-obfuscate 3 times** (`PRIORITY_K = 3`), the rest sorted by match completeness; the true top scorer is badged “最清晰”, the pinned one “优先”. **Click a thumbnail** to make it the chosen result shown in the big preview; download it or “保存这张到历史”. Double-click for full-size view.
 
 ### 3.13 Task-based multi-image (v1.4.0)
 

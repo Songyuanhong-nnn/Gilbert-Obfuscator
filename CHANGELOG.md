@@ -2,6 +2,15 @@
 
 All notable changes to Gilbert Obfuscator are documented in this file.
 
+## [1.4.1] – 2026-12-18
+
+### Changed
+- **排行置顶改为「解混淆 3 次」**（`PRIORITY_K = 3`）：解码排行与任务内排行都把「解混淆 3 次」固定放在第 1 位，其后按匹配完整度从高到低（并列时解混淆次数大者在前）。原先的「原图 / 解混淆 1 次固定在前」规则取消。
+- 首位项标「优先」徽标；分数真正最高的候选仍标「最清晰」，两者可能不是同一张。
+- 初始大图跟随置顶项（解混淆 3 次），状态栏同时给出首位与最高分。
+
+[1.4.1]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator
+
 ## [1.4.0] – 2026-12-18
 
 ### Changed
