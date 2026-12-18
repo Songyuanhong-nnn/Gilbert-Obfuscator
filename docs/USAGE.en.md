@@ -1,0 +1,133 @@
+# User Manual (Help)
+
+Gilbert Obfuscator runs from a single file: double-click `index.html` (or open <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>).
+
+---
+
+## 1. Layout at a glance
+
+| Area | Purpose |
+|---|---|
+| Drop zone | Drag an image in / click to pick a file / Ctrl+V to paste a screenshot |
+| Max side | Default “Original (no scaling)”; optionally 1024 / 768 / 512 |
+| Manual count N | Rounds used by single mode, 1–100 |
+| Auto mode | Builds chains 1→100 (obfuscate) and 1→100 (de-obfuscate): 200 thumbnails |
+| Auto decode | Ranks 201 candidates by sharpness and shows the clearest |
+| Screenshot decode | Finds and crops the scrambled block in a screenshot, then decodes |
+| Obfuscate N / De-obfuscate N | One-off operations; result in the “single result” panel |
+| Progress bar | Current step and timing |
+
+## 2. Quick start
+
+1. Open the page and drop an image into the dashed box (or paste a screenshot with Ctrl+V).
+2. File info appears: original size, working size, `L`.
+3. Pick a button:
+   - **Auto mode** — browse rounds 1–100 as thumbnail grids.
+   - **Auto decode** — you don’t know how many rounds: let it find the answer.
+   - **Screenshot decode** — you only have a screenshot with bars / text: crop first, then decode.
+   - **Single mode** — you know N: set N and click.
+
+## 3. The four functions
+
+### 3.1 Auto mode
+
+- **Obfuscation chain**: rounds 1 → 100 (applied cumulatively).
+- **De-obfuscation chain**: starting from the 100-round result, undo one round at a time: de-obfuscate 1 … 100 (the 100th restores the original).
+- Each card shows its index and “match with original”; the 100th card shows “Restored ✓ 100%”.
+- Click a card for the full-size preview and PNG download.
+- “Download sheet” at each group header exports a 4-column PNG overview.
+- On large images at original size, 100 rounds takes a while (every thumbnail is generated).
+
+### 3.2 Auto decode
+
+- 201 candidates: original (1) + obfuscate 1–100 + de-obfuscate 1–100.
+- Score: MAD (mean absolute RGB difference between adjacent pixels, 0–255); sharpness = 100 × (1 − MAD/255).
+- Output: best candidate full-size + ranked grid; ties (score gap ≤ 0.01) get a “tied best” badge.
+- If the input is an m-round obfuscated image (original size, uncompressed), the “de-obfuscate m” candidate wins and restores 100%.
+- If the input is already clean, the best is “Original (untouched)”.
+
+### 3.3 Screenshot decode (auto crop)
+
+Use when a scrambled image was screenshotted with bars, text or buttons around it.
+
+Pipeline:
+1. Background colour = per-channel median of border samples
+2. Foreground mask = |Δr| + |Δg| + |Δb| > 36
+3. Row projection segmentation → column projection → candidate rectangles (top 6 by area + full-image fallback)
+4. Each candidate is **cropped at original pixels (no scaling)** → try de-obfuscate 1–100 → lowest MAD wins
+5. If nothing succeeds, the top candidate gets ±1/±2 px edge refinement
+
+Result panel (three columns):
+- **Screenshot + detection box** (red = crop)
+- **Cropped block** (as-is, original pixels)
+- **Decoded result**
+
+Info rows: crop rect, rounds used, sharpness (MAD before → after), timing. Buttons: “Download cropped block PNG (no scaling)” and “Download decoded PNG”.
+
+Failure messages:
+- “未检测到混淆纹理区域” → no candidate found (busy background / tiny image / text glued to the image)
+- “已定位图块，但解混淆 1–100 次均未见清晰化” → the block was rescaled/compressed, or was never obfuscated
+
+### 3.4 Single mode
+
+- Set “Manual count N” (1–100)
+- **Obfuscate N times**: shift +N×L
+- **De-obfuscate N times**: if the loaded image was obfuscated N times with the same algorithm, this is the original
+
+## 4. Parameters & output
+
+| Parameter | Notes |
+|---|---|
+| Max side | Original (no scaling, default) / 1024 / 768 / 512; scaling only when you pick a cap |
+| Manual N | 1–100 |
+| Output | PNG (lossless), file names prefixed `obf_*` |
+| Downloads | Per card (in lightbox), best result, cropped block, decoded result, overview sheet |
+
+## 5. FAQ
+
+**Q: I sent the scrambled image through WeChat, why doesn’t it decode?**
+A: The platform recompresses / resizes it, destroying the pixel mapping. Send the original PNG file instead.
+
+**Q: It looked fine in my phone gallery, but decoding the screenshot fails?**
+A: Phones display images scaled down (e.g. 1024×1365 shown as 960×1280, exactly 15/16). Those pixels are interpolated and irreversible. Use the original file.
+
+**Q: No change after de-obfuscating 1–100 times?**
+A: The block is not from this algorithm (or was rescaled/compressed). Auto decode reports the reason.
+
+**Q: What does MAD mean?**
+A: Mean absolute RGB difference between adjacent pixels (0–255). Lower = smoother/clearer. Obfuscation raises it; correct de-obfuscation brings it back down.
+
+**Q: Big image is slow?**
+A: Original size is kept by default. Pick 1024 / 768 / 512 to speed up (but then it no longer matches the original size for undoing).
+
+**Q: Does it upload my image?**
+A: No. Single file + CSP `default-src 'none'; connect-src 'none'` blocks every network request; source has no external links and no fetch/XHR/WebSocket/sendBeacon.
+
+**Q: Interoperable with xiaofanqiehunxiao.com?**
+A: Same algorithm. Same-size, uncompressed images are mutually decodable. That site exports JPEG 0.95 (lossy), so slight colour drift is possible.
+
+## 6. Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Nothing happens after load | Unsupported browser | Use a modern Chrome / Edge / Firefox / Safari |
+| Auto mode very slow | 100 rounds × large original | Pick a smaller cap or use Auto decode |
+| Red box covers the whole screenshot | No candidate found, fell back to full image | Make sure the block is complete and the background is not busy |
+| “未成功” in screenshot decode | Block rescaled/compressed, or not obfuscated | Retry with the original file |
+| Decoded image slightly off colour | Source came from JPEG 0.95 | Expected |
+| PNG is 1000+ KB | Original size + lossless | Expected |
+
+## 7. Shortcuts
+
+- Drag / click / Ctrl+V paste
+- `Esc` or click the backdrop closes the lightbox
+- “Download sheet” = 4-column PNG; each card downloads individually
+
+## 8. Browser requirements
+
+Modern browser with `Canvas 2D`, `ImageData`, `Uint8ClampedArray`, `requestAnimationFrame`; Windows / macOS / Linux / Android / iOS; no server, no build, works from `file://`.
+
+## 9. More
+
+- Algorithm: [ALGORITHM.md](ALGORITHM.md)
+- Changelog: [CHANGELOG.md](../CHANGELOG.md)
