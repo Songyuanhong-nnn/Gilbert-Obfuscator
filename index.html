@@ -66,6 +66,11 @@ button.ghost{font-size:12.5px;padding:5px 10px}
 .auto-best-info .row b{color:var(--text);font-weight:600}
 .auto-best-info button{margin-top:6px}
 .hint{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.flow{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid rgba(31,79,216,.35)}
+.flow li{position:relative;padding:5px 0 5px 16px;font-size:13px;color:var(--muted)}
+.flow li::before{content:"";position:absolute;left:-21px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.flow li time{font-family:Consolas,monospace;color:var(--muted);margin-right:8px;font-size:12px}
+.flow li b{color:var(--text)}
 .shot-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .shot-body figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .shot-body img{display:block;width:100%;height:auto;background:#eef0f4;min-height:60px}
@@ -194,6 +199,17 @@ button.ghost{font-size:12.5px;padding:5px 10px}
     </div>
     <div class="shot-info" id="shotInfo"></div>
     <p class="hint">检测口径：取四边采样像素三通道中位数为背景色，与背景色差绝对值之和 &gt; 36 记为前景；行投影按 0.35×峰值分段，在各行段内做列投影分段，组合成候选矩形（按面积降序取前 6 个 + 整图兜底）。每个候选按原始像素裁剪（不缩放）后做 1–100 次解混淆取 MAD 最低者，判定成功条件：k ≥ 1 且 MAD ≤ 70 且 ≤ 裁剪前 80%；不成立时对前两个候选的四边做 ±1/±2 像素微调再试。注：Gilbert 混淆块是「错位图」而非噪声图，邻域仍保留，故用背景差与解码验证取代高频判据。失败常见原因：截图被缩放 / 二次压缩（像素映射被破坏）、文字紧贴图片无空隙、混淆块不完整。</p>
+  </section>
+
+  <section class="group" id="flowSec" hidden>
+    <div class="group-head">
+      <h2>处理日志（状态追踪）</h2>
+      <span class="muted" id="flowNote"></span>
+      <span class="spacer"></span>
+      <button id="dlFlow" class="ghost">复制日志</button>
+    </div>
+    <ol class="flow" id="flowList"></ol>
+    <p class="hint">截图解码完成后的自动流程（按顺序执行，每步完成即写入本日志）：① 输入替换为裁剪图 → ② 自动解码（搜索最清晰）→ ③ 自动模式（1–100 混淆链 / 解混淆链）。</p>
   </section>
 
   <section class="group">
@@ -565,6 +581,31 @@ function thumbURL(data, W, H, outW){
   return c.toDataURL('image/png');
 }
 
+/* ---------- 处理日志（状态追踪） ---------- */
+function flowLog(step, msg){
+  const list = $('#flowList'), sec = $('#flowSec');
+  if (!list || !sec) return;
+  sec.hidden = false;
+  const t = new Date();
+  const ts = [t.getHours(), t.getMinutes(), t.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+  const li = document.createElement('li');
+  const tm = document.createElement('time'); tm.textContent = ts;
+  const b = document.createElement('b'); b.textContent = step;
+  li.appendChild(tm); li.appendChild(b); li.appendChild(document.createTextNode('：' + msg));
+  list.appendChild(li);
+  $('#flowNote').textContent = '共 ' + list.children.length + ' 步';
+  window.__flowText = (window.__flowText || '') + '[' + ts + '] ' + step + '：' + msg + '\n';
+}
+function resetFlow(){
+  const list = $('#flowList');
+  if (list) list.innerHTML = '';
+  window.__flowText = '';
+  const sec = $('#flowSec');
+  if (sec) sec.hidden = true;
+  const note = $('#flowNote');
+  if (note) note.textContent = '';
+}
+
 /* 当前变换：一次混淆或解混淆 */
 function transformOnce(src, dir){
   return xfqShift(src, state.W, state.H, state.order, state.L, dir);
@@ -623,6 +664,7 @@ async function buildSource(img){
   $('#single').hidden = true;
   $('#autoSec').hidden = true;
   $('#shotSec').hidden = true;
+  resetFlow();
   $('#fwdGrid').innerHTML = '<div class="empty">尚未生成。点击「自动模式」生成 1–100 次混淆链。</div>';
   $('#revGrid').innerHTML = '<div class="empty">尚未生成。点击「自动模式」生成 1–100 次解混淆链。</div>';
   setProgress(0.2, '曲线就绪，可执行自动模式 / 自动解码');
@@ -706,8 +748,6 @@ async function runAuto(){
   if (state.busy) return;
   if (!state.data){ setProgress(0, '请先载入图片'); return; }
   state.busy = true; setBusyUI(true);
-  $('#autoSec').hidden = true;
-  $('#shotSec').hidden = true;
   const W = state.W, H = state.H, orig = state.data;
   const fwdGrid = $('#fwdGrid'), revGrid = $('#revGrid');
   fwdGrid.innerHTML = ''; revGrid.innerHTML = '';
@@ -880,7 +920,6 @@ async function runAutoDecode(){
   if (state.busy) return;
   if (!state.data){ setProgress(0, '请先载入图片'); return; }
   state.busy = true; setBusyUI(true);
-  $('#shotSec').hidden = true;
   const W = state.W, H = state.H, base = state.data;
   const list = [];
   const push = (action, k, data) => {
@@ -946,6 +985,7 @@ async function runShotDecode(){
   if (!state.data){ setProgress(0, '请先载入图片'); return; }
   state.busy = true; setBusyUI(true);
   $('#autoSec').hidden = true;
+  resetFlow();
   setProgress(0.1, '截图解码：检测混淆区域…');
   await tick();
 
@@ -1028,6 +1068,39 @@ async function runShotDecode(){
     ? ('截图解码完成 · 裁剪 ' + rect.w + '×' + rect.h + ' · 解混淆 ' + res.k + ' 次 · MAD ' + res.mad.toFixed(1))
     : '截图解码未成功：解混淆后未见清晰化');
   state.busy = false; setBusyUI(false);
+
+  /* ===== 裁剪完成后的自动衔接流程（按顺序执行，写入处理日志） ===== */
+  if (res && res.crop){
+    const nw = rect.w, nh = rect.h;
+    /* ① 输入替换为裁剪图，并作为后续处理对象 */
+    state.data = res.crop.slice();
+    state.W = nw; state.H = nh; state.img = null;
+    state.order = gilbertOrder(nw, nh);
+    state.L = goldenStep(nw * nh);
+    state.autoCands = [];
+    $('#fileInfo').textContent = '输入已替换为截图裁剪块 ' + nw + '×' + nh + ' · L=' + state.L +
+      '（源截图坐标 x=' + rect.x + ', y=' + rect.y + '）';
+    flowLog('① 裁剪并替换输入', '裁剪框 x=' + rect.x + ', y=' + rect.y + ', ' + nw + '×' + nh +
+      '；输入图片已由原图替换为该裁剪图，后续步骤均以裁剪图为对象');
+    await tick();
+
+    /* ② 自动解码：搜索最清晰（201 个候选） */
+    const tDec = performance.now();
+    await runAutoDecode();
+    const bestC = state.autoCands && state.autoCands[0];
+    flowLog('② 自动解码（搜索最清晰）', bestC
+      ? ('候选 ' + state.autoCands.length + ' 个 · 最优「' + actionLabel(bestC) + '」清晰度 ' + bestC.score.toFixed(2) +
+         ' 分 · ' + Math.round(performance.now() - tDec) + ' ms')
+      : '未生成候选');
+    await tick();
+
+    /* ③ 自动模式：1–100 混淆链 + 1–100 解混淆链 */
+    const tAuto = performance.now();
+    await runAuto();
+    flowLog('③ 自动模式', '已生成 混淆链 1–' + MAX_K + ' 次 与 解混淆链 1–' + MAX_K + ' 次，共 ' + (MAX_K * 2) +
+      ' 张一览 · ' + Math.round(performance.now() - tAuto) + ' ms');
+    setProgress(1, '流程完成：① 裁剪替换 → ② 自动解码 → ③ 自动模式（详见「处理日志」）');
+  }
 }
 
 /* ---------- 一览图下载（拼成 4 列 PNG） ---------- */
@@ -1091,6 +1164,12 @@ $('#maxSide').addEventListener('change', () => {
 $('#btnAuto').addEventListener('click', runAuto);
 $('#btnAutoDecode').addEventListener('click', runAutoDecode);
 $('#btnShot').addEventListener('click', runShotDecode);
+$('#dlFlow').addEventListener('click', () => {
+  const txt = window.__flowText || '（暂无日志）';
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(() => setProgress(1, '处理日志已复制到剪贴板')).catch(() => {});
+  }
+});
 $('#btnEnc').addEventListener('click', () => runSingle('enc'));
 $('#btnDec').addEventListener('click', () => runSingle('dec'));
 $('#dlFwd').addEventListener('click', () => downloadSheet($('#fwdGrid'), 'obf_forward_sheet.png'));

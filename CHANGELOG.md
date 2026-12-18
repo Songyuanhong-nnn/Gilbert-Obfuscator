@@ -2,6 +2,19 @@
 
 All notable changes to Gilbert Obfuscator are documented in this file.
 
+## [1.1.0] – 2026-12-18
+
+### Added
+- **截图解码后的自动衔接流程**：裁剪完成后，输入图片由原图替换为裁剪图（`state.data / W / H / order / L` 全部重算），随后按顺序自动执行 ① 裁剪并替换输入 → ② 自动解码（搜索最清晰，201 候选）→ ③ 自动模式（1–100 混淆链 + 1–100 解混淆链，200 张一览）。
+- **处理日志（状态追踪）**：新增带时间戳的步骤日志面板与「复制日志」按钮；每步完成写入一条记录（裁剪框与尺寸 / 最优候选与清晰度 / 链规模与耗时）。
+- 结果区不再互相隐藏（截图解码 / 自动解码 / 自动模式同时可见），以配合衔接流程。
+- `docs/RELEASE_NOTES_v1.1.0.md`（本轮处理日志）。
+
+### Changed
+- `buildSource()` 换图时清空并隐藏处理日志。
+
+[1.1.0]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator/releases/tag/v1.1.0
+
 ## [1.0.0] – 2026-12-18
 
 First public release.

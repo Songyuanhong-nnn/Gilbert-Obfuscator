@@ -39,7 +39,7 @@ Gilbert Obfuscator is a **single-file, fully local** image obfuscation / de-obfu
 |---|---|
 | Auto mode | Obfuscation chain 1 → 100 and de-obfuscation chain 1 → 100, 200 thumbnails in one view; the 100th reverse step restores 100% of the original |
 | Auto decode | 201 candidates (1 original + 100 obfuscate + 100 de-obfuscate) ranked by sharpness (MAD) |
-| Screenshot decode | Detects the scrambled block in a screenshot → crops at original pixels (no scaling) → tries 1–100 de-obfuscation rounds → ±1 / ±2 px edge refinement |
+| Screenshot decode | Detects the scrambled block in a screenshot → crops at original pixels (no scaling) → tries 1–100 de-obfuscation rounds → ±1 / ±2 px edge refinement. After cropping it chains automatically: input replaced by the crop → auto decode → auto mode, all recorded in a processing log |
 | Single mode | Manual obfuscate N / de-obfuscate N times (N = 1–100) |
 | Input | Drag & drop, file picker, Ctrl+V paste; PNG / JPG / WebP |
 | Output | Lossless PNG: single frame, best result, cropped block, 4-column overview sheet |

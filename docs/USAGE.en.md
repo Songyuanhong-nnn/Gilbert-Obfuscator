@@ -68,6 +68,16 @@ Failure messages:
 - “未检测到混淆纹理区域” → no candidate found (busy background / tiny image / text glued to the image)
 - “已定位图块，但解混淆 1–100 次均未见清晰化” → the block was rescaled/compressed, or was never obfuscated
 
+### 3.5 Chained flow after cropping (v1.1.0)
+
+Once screenshot decode yields a cropped block, the tool proceeds automatically in order and records every step in the “Processing log (state tracking)” panel:
+
+1. **Crop & replace input** — the original image is replaced by the cropped block (width/height, Gilbert order and L recomputed); all following steps use the crop;
+2. **Auto decode** — ranks the 201 candidates on the crop;
+3. **Auto mode** — builds the 1→100 obfuscation and de-obfuscation chains on the crop (200 thumbnails).
+
+The log sits right below the screenshot-decode panel, timestamping each result (crop rect, best candidate & sharpness, chain sizes & timings); “复制日志” copies it. If no block is detected (no crop), the chain does not start.
+
 ### 3.4 Single mode
 
 - Set “Manual count N” (1–100)
