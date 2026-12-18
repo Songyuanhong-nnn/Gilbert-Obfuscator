@@ -2,6 +2,18 @@
 
 All notable changes to Gilbert Obfuscator are documented in this file.
 
+## [1.7.2] – 2026-12-18
+
+### Changed
+- **去掉「图片状态」栏**（Confused / 非Confused 分段控件及其规则文案整段移除）。
+- **手动次数 N 与自动范围并排一行**；「工作边长上限」单独占一行（两列网格，移动端仍为两列并排）。
+- **「解混淆 N 次」「混淆 N 次」恢复为两个直接按钮**，不再随状态变向（状态已移除）。
+
+### Removed
+- 状态机相关代码与样式（setMode / initMode / MODE_TEXT / resetWorkingToOrigin / .state-bar / .seg / .pill 等）。
+
+[1.7.2]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator
+
 ## [1.7.1] – 2026-12-18
 
 ### Fixed
