@@ -275,8 +275,8 @@ footer .small{color:var(--dim);font-size:12.8px;line-height:1.8}
 <!-- STATS -->
 <section class="stats">
   <div class="wrap stats-grid">
-    <div class="stat reveal"><b>100</b><span data-i18n="stat.1l">次任意叠加（上限 · 默认 20）</span></div>
-    <div class="stat reveal"><b>41</b><span data-i18n="stat.2l">自动解码候选（默认 · 上限 201）</span></div>
+    <div class="stat reveal"><b>100</b><span data-i18n="stat.1l">次任意叠加（上限 · 默认 16）</span></div>
+    <div class="stat reveal"><b>33</b><span data-i18n="stat.2l">自动解码候选（默认 · 上限 201）</span></div>
     <div class="stat reveal"><b>0</b><span data-i18n="stat.3l">网络请求</span></div>
     <div class="stat reveal"><b>1</b><span data-i18n="stat.4l">个 HTML 文件</span></div>
   </div>
@@ -309,12 +309,12 @@ footer .small{color:var(--dim);font-size:12.8px;line-height:1.8}
       <div class="card reveal">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="11" cy="17" r="1.4"/></svg></div>
         <h3 data-i18n="feat.1t">自动模式</h3>
-        <p data-i18n="feat.1d">一键生成 1→R 次混淆链与 1→R 次解混淆链（R = 自动范围，默认 20 → 40 张；最大 100 → 200 张），第 R 次逆解精确还原。</p>
+        <p data-i18n="feat.1d">一键生成 1→R 次混淆链与 1→R 次解混淆链（R = 自动范围，默认 16 → 32 张；最大 100 → 200 张），第 R 次逆解精确还原。</p>
       </div>
       <div class="card reveal">
         <div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8.5 11h5M11 8.5v5"/></svg></div>
         <h3 data-i18n="feat.2t">自动解码</h3>
-        <p data-i18n="feat.2d">不知道混淆了几次？对 1 + 2R 个候选（默认 20 → 41 个；最大 100 → 201 个）逐一评估清晰度（MAD），排序给出最清晰结果。</p>
+        <p data-i18n="feat.2d">不知道混淆了几次？对 1 + 2R 个候选（默认 16 → 33 个；最大 100 → 201 个）逐一评估清晰度（MAD），排序给出最清晰结果。</p>
       </div>
       <div class="card reveal">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 5v14M16 5v14M4 9h16M4 15h16"/></svg></div>
@@ -524,7 +524,7 @@ const I18N = {
     'hero.p':'A single-file image obfuscation / de-obfuscation tool. Pixel-exact Gilbert curve permutation, stackable 1–100 times; obfuscation and de-obfuscation are strict inverses. Auto decode and screenshot decode find the clearest result for you.',
     'hero.cta1':'Open the app','hero.cta3':'Download single file','hero.live':'LIVE DEMO','hero.state':'State','hero.hint':'Click the image to toggle obfuscate ⇄ restore',
     'nav.run':'Run here','nav.back':'← Main site','run.eyebrow':'RUN IN PAGE','run.h2':'Run it right here','run.p':'No download, no redirect: the complete tool is embedded below. Pick an image to obfuscate, auto-decode or screenshot-decode — all locally in your browser.','run.hint':'The embed is an iframe of a separate page; you can also <a href="./app.html" target="_blank" rel="noopener">open the full tool in a new window ↗</a>.',
-    'stat.1l':'rounds (max · default 20)','stat.2l':'auto-decode candidates (41 default · 201 max)','stat.3l':'network requests','stat.4l':'HTML file',
+    'stat.1l':'rounds (max · default 16)','stat.2l':'auto-decode candidates (33 default · 201 max)','stat.3l':'network requests','stat.4l':'HTML file',
     'feat.eyebrow':'FEATURES','feat.h2':'One file, obfuscation and restore pushed to the limit',
     'feat.p':'From manual single rounds to a 100-round overview, from auto sharpness search to automatic screenshot cropping — all inside your browser.',
     'feat.1t':'Auto mode','feat.1d':'Build obfuscation chain 1→R and de-obfuscation chain 1→R in one click (R = auto range: default 20 → 40 thumbnails; max 100 → 200). The R-th reverse step restores exactly.',
