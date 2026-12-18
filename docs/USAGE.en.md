@@ -115,6 +115,30 @@ The result grid is no longer a plain score sort: **position #1 is always the ori
 - “一键处理全部” processes each: recognise → (optional) crop → search de-obfuscation with the auto range → result card; cards show crop size / rounds / match score, independent from the single-image flow.
 - Tick cards and “保存勾选到历史”, or click a card to view/download.
 
+### 3.11 One-click decode (v1.4.0)
+
+Three entries only:
+
+| Button | What it does |
+|---|---|
+| **一键解码** | With “自动识别并裁剪” ticked: detect block → crop at original pixels → replace input → decode & rank. Unticked: decode & rank the whole image |
+| **生成链一览** | Build the 1–R obfuscation and 1–R de-obfuscation chains (R = auto range, default 20, max 100) |
+| **单次执行** | Run “manual N” rounds in the direction chosen in the dropdown (encrypt / decrypt) |
+
+The chain overview is **no longer generated automatically** after cropping.
+
+### 3.12 Ranking and picking a result
+
+Position #1 is the original image, #2 is de-obfuscate once, the rest are sorted by match completeness. **Click a thumbnail** to make it the chosen result shown in the big preview; download it or “保存这张到历史”. Double-click for full-size view.
+
+### 3.13 Task-based multi-image (v1.4.0)
+
+1. Pick images in “多图批量”, tick/untick “自动识别并裁剪”;
+2. “一键处理” only detects and crops (no decoding); each detected block becomes a task (max 4, dropping the whole-image fallback and fragments under 20% of the largest block);
+3. Expanding a task decodes it and ranks the candidates;
+4. Click a candidate to set it as the task result, then “保存这张到历史” or download;
+5. Multiple blocks in one screenshot produce multiple independent tasks.
+
 ## 4. Parameters & output
 
 | Parameter | Notes |
