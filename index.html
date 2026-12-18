@@ -124,15 +124,33 @@ button.ghost{font-size:12.5px;padding:5px 10px}
 .lb-foot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .lb-foot .spacer{flex:1}
 .close{border:none;background:transparent;font-size:20px;line-height:1;padding:4px 8px;color:#555;cursor:pointer}
-@media(max-width:720px){.controls{grid-template-columns:1fr}.single-body{grid-template-columns:1fr}.auto-best{grid-template-columns:1fr}.shot-body{grid-template-columns:1fr}}
+.inline-sel{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;background:#fff;color:var(--text)}
+.opt-lines{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.task-list{display:flex;flex-direction:column;gap:10px}
+.task{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.task-head{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;background:#fbfcfe}
+.task-head:hover{background:#f4f7ff}
+.task-head img{width:56px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#eef0f4;flex:none}
+.task-title{display:flex;flex-direction:column;min-width:0}
+.task-title b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-title span{font-size:12px;color:var(--muted)}
+.task-head .spacer{flex:1}
+.task-body{padding:10px;border-top:1px dashed var(--line)}
+.task-body .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.task-pick{outline:2px solid var(--accent);outline-offset:-2px}
+.task-sel{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:12px;margin-bottom:10px;align-items:start}
+.task-sel img{width:100%;border-radius:8px;border:1px solid var(--line);background:#f0f2f6;display:block}
+.task-sel .info{font-size:12.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+.task-sel .info b{color:var(--text)}
+@media(max-width:720px){.controls{grid-template-columns:1fr}.single-body{grid-template-columns:1fr}.auto-best{grid-template-columns:1fr}.shot-body{grid-template-columns:1fr}.task-sel{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>图像混淆 / 解混淆器 · Gilbert 曲线</h1>
-    <p class="sub">与 xiaofanqiehunxiao.com 同一算法：Gilbert 空间填充曲线置换 · 1–100 次叠加（默认 20） · 自动模式一次生成混淆链与解混淆链全览 · 自动解码搜索最清晰 · 纯本地离线运算，图片不上传</p>
-    <p class="algo">算法同源：用 Gilbert 空间填充曲线把 2D 像素拉成 1D 序列 u，令 <code>L = round((√5−1)/2 × N)</code>（N = W×H）；每次混淆执行 <code>dst[u[(s+L) mod N]] ← src[u[s]]</code>（曲线序列移位 L），解混淆为反向移位 → 逐像素互逆、无参数。同尺寸、未经二次压缩/缩放的图片，结果可与该站互相解开。默认按原图像素加载，不做缩放；截图解码会用「识别图块 → 裁剪 → 解码」的方式去掉多余的黑边/文字，裁剪不缩放。</p>
+    <p class="sub">与 xiaofanqiehunxiao.com 同一算法：Gilbert 空间填充曲线置换 · 1–100 次叠加（默认 20） · 一键解码：识别裁剪 → 解码排行 → 点选结果 · 多图批量：每块一个任务 · 纯本地离线运算，图片不上传</p>
+    <p class="algo">算法同源：用 Gilbert 空间填充曲线把 2D 像素拉成 1D 序列 u，令 <code>L = round((√5−1)/2 × N)</code>（N = W×H）；每次混淆执行 <code>dst[u[(s+L) mod N]] ← src[u[s]]</code>（曲线序列移位 L），解混淆为反向移位 → 逐像素互逆、无参数。同尺寸、未经二次压缩/缩放的图片，结果可与该站互相解开。默认按原图像素加载，不做缩放；「一键解码」会用「识别图块 → 裁剪 → 解码排行」的方式去掉多余的黑边/文字，裁剪不缩放。</p>
   </header>
 
   <section class="card">
@@ -168,14 +186,19 @@ button.ghost{font-size:12.5px;padding:5px 10px}
     </div>
 
     <div class="actions">
-      <button id="btnAuto" class="primary">自动模式：生成 1–20 次混淆 + 1–20 次解混淆</button>
-      <button id="btnAutoDecode" class="primary">自动解码：搜索最清晰</button>
-      <button id="btnShot" class="primary">截图解码：自动裁剪并还原</button>
-      <button id="btnEnc">仅混淆 N 次</button>
-      <button id="btnDec">仅解混淆 N 次</button>
+      <button id="btnSmart" class="primary">一键解码</button>
+      <button id="btnAuto">生成链一览</button>
+      <button id="btnSingle">单次执行</button>
+      <select id="singleMode" class="inline-sel" aria-label="单次执行方向">
+        <option value="enc">混淆</option>
+        <option value="dec">解混淆</option>
+      </select>
     </div>
 
-    <label class="opt-line"><input type="checkbox" id="optOneCut"> 自动截混淆图（自动还原时只解混淆 1 次，不跑 1–R 全量候选与自动模式）</label>
+    <div class="opt-lines">
+      <label class="opt-line"><input type="checkbox" id="optCrop" checked> 自动识别并裁剪（截图中的多余黑边 / 文字先切掉再解码）</label>
+      <label class="opt-line"><input type="checkbox" id="optOneCut"> 自动截混淆图（只解 1 次，不跑 1–R 全量候选与自动模式）</label>
+    </div>
 
     <div class="progress">
       <div class="pbar"><i id="pbarFill"></i></div>
@@ -193,12 +216,12 @@ button.ghost{font-size:12.5px;padding:5px 10px}
 
   <section class="group" id="autoSec" hidden>
     <div class="group-head">
-      <h2>自动解码结果</h2>
+      <h2>解码排行（按完整度）</h2>
       <span class="muted" id="autoNote"></span>
       <span class="spacer"></span>
       <span class="muted" id="pickedNote">已选 0</span>
+      <button id="btnPickSave" class="ghost">保存已选到历史</button>
       <button id="btnPickPreview" class="ghost">预览已选</button>
-      <button id="btnPickSave" class="ghost">保存到历史</button>
       <button id="dlAuto" class="ghost">下载一览图</button>
     </div>
     <div class="auto-best">
@@ -206,12 +229,12 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       <div class="auto-best-info" id="autoBestInfo"></div>
     </div>
     <div class="grid" id="autoGrid"></div>
-    <p class="hint">清晰度口径：MAD = 相邻像素（水平 + 垂直）RGB 平均绝对差，范围 0–255；清晰度 = 100 × (1 − MAD/255)，越高越清晰。候选 = 原样 1 + 混淆 1–R 次 + 解混淆 1–R 次（R 取上方「自动范围」：默认 20 → 41 个；可选 16 / 100 → 201 个）；分数并列阈值 0.01 分。若输入是 xiaofanqiehunxiao.com 混淆过的图（同尺寸、未经微信等二次压缩/缩放），对应次数的「解混淆 k 次」候选会得最高分并 100% 还原。展示顺序：第 1 位固定为「原图」，第 2 位固定为「解混淆 1 次」，其余按匹配完整度（清晰度分）从高到低；上方大图与「最优」徽标标出匹配完整度最高的候选。全部计算在本机浏览器内完成，未发起任何网络请求（CSP 已禁止连接）。</p>
+    <p class="hint">点选任意一张缩略图即作为「已选结果」在左侧大图展示，可下载或保存到网页历史；双击缩略图看原尺寸大图。排行口径：匹配完整度 = 100 × (1 − MAD/255)，MAD 为相邻像素（水平 + 垂直）RGB 平均绝对差（0–255），越高越清晰。候选 = 原样 1 + 混淆 1–R 次 + 解混淆 1–R 次（R 取上方「自动范围」：默认 20 → 41 个；可选 16 / 100 → 201 个），并列阈值 0.01 分。若输入是 xiaofanqiehunxiao.com 混淆过的图（同尺寸、未经微信等二次压缩/缩放），对应次数的「解混淆 k 次」会排在最前并 100% 还原。全部计算在本机浏览器内完成，未发起任何网络请求（CSP 已禁止连接）。</p>
   </section>
 
   <section class="group" id="shotSec" hidden>
     <div class="group-head">
-      <h2>截图解码</h2>
+      <h2>裁剪与解码</h2>
       <span class="muted" id="shotNote"></span>
       <span class="spacer"></span>
       <button id="dlShot" class="ghost">下载解码结果</button>
@@ -266,7 +289,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       <button id="dlFlow" class="ghost">复制日志</button>
     </div>
     <ol class="flow" id="flowList"></ol>
-    <p class="hint">截图解码完成后的自动流程（按顺序执行，每步完成即写入本日志）：① 输入替换为裁剪图 → ② 自动解码（搜索最清晰）→ ③ 自动模式（1–R 混淆链 / 解混淆链，R = 自动范围，默认 20，上限 100）。</p>
+    <p class="hint">一键解码的自动流程（每步完成即写入本日志）：① 识别图块并裁剪、输入替换为裁剪图 → ② 对裁剪图解码并按完整度排行。需要 1–R 次混淆/解混淆全览时，单独点「生成链一览」。</p>
   </section>
 
   <section class="group" id="histSec" hidden>
@@ -277,22 +300,21 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       <button id="btnClearHist" class="ghost">清空历史</button>
     </div>
     <div class="grid" id="histGrid"></div>
-    <p class="hint">从「自动解码结果」勾选保存或「批量一条龙」保存的图片；点击可直接查看解码后的大图并下载。历史只保存在内存（不写入 localStorage），关闭网站后全部清空。</p>
+    <p class="hint">来自「解码排行」选定结果、裁剪结果、「保存这张到历史」或任务结果的图片；点击可直接查看大图并下载。历史只保存在内存（不写入 localStorage），关闭网站后全部清空。</p>
   </section>
 
   <section class="group" id="batchSec">
     <div class="group-head">
-      <h2>批量一条龙（多图）</h2>
-      <span class="muted" id="batchNote">支持多选图片：一键识别 → 裁剪 → 解码</span>
+      <h2>多图批量</h2>
+      <span class="muted" id="batchNote">选多张图片 → 一键处理：每张按检测出的图块生成一个任务</span>
       <span class="spacer"></span>
       <label class="chk"><input type="checkbox" id="batchDoCrop" checked> 自动识别并裁剪</label>
-      <button id="btnBatchPick" class="ghost">选择多张图片</button>
+      <button id="btnBatchPick">选择图片</button>
       <input type="file" id="batchFiles" accept="image/*" multiple hidden>
-      <button id="btnBatchRun" class="primary">一键处理全部</button>
-      <button id="btnBatchHist" class="ghost">保存勾选到历史</button>
+      <button id="btnBatchRun" class="primary">一键处理</button>
     </div>
-    <div class="grid" id="batchGrid"><div class="empty">尚未添加图片。点「选择多张图片」可一次选多张，再点「一键处理全部」。</div></div>
-    <p class="hint">一条龙：每张图 →（可关掉「自动识别并裁剪」= 整图解码）→ 自动范围解混淆搜索 → 输出解码图与状态；条目可勾选后点卡片预览/保存到网页历史。流程不绑定单图：批量区与单图区互不影响。</p>
+    <div class="task-list" id="batchList"><div class="empty">尚未添加图片。选图后点「一键处理」，每张图会按检测到的图块生成一个任务；点开任务即开始解码并按完整度排行。</div></div>
+    <p class="hint">流程：选图 → 一键处理（只做识别与裁剪，不解码）→ 逐条点开任务 → 该图块自动解码并按完整度排行 → 点选一张即作为结果展示 → 可保存到网页历史。一张截图里若有多块混淆图，会生成多个任务。关掉「自动识别并裁剪」则每张图按整图生成一个任务。</p>
   </section>
 
   <section class="group">
@@ -302,7 +324,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       <span class="spacer"></span>
       <button id="dlFwd" class="ghost">下载一览图</button>
     </div>
-    <div class="grid" id="fwdGrid"><div class="empty">尚未生成。载入图片后点击「自动模式」。</div></div>
+    <div class="grid" id="fwdGrid"><div class="empty">尚未生成。载入图片后点击「生成链一览」。</div></div>
   </section>
 
   <section class="group">
@@ -312,7 +334,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       <span class="spacer"></span>
       <button id="dlRev" class="ghost">下载一览图</button>
     </div>
-    <div class="grid" id="revGrid"><div class="empty">尚未生成。载入图片后点击「自动模式」。</div></div>
+    <div class="grid" id="revGrid"><div class="empty">尚未生成。载入图片后点击「生成链一览」。</div></div>
   </section>
 </div>
 
@@ -600,7 +622,7 @@ const state = {
   order: null, L: 0,
   busy: false, autoCands: [],
   autoBest: null, autoTiedN: 0, picked: new Set(),
-  shot: null, rating: 0
+  shot: null, rating: 0, chosenIdx: -1
 };
 
 /* ---------- 基础工具 ---------- */
@@ -615,7 +637,7 @@ function rangeK(){
 function updateRangeLabels(){
   const K = rangeK();
   const b = document.getElementById('btnAuto');
-  if (b) b.textContent = '自动模式：生成 1–' + K + ' 次混淆 + 1–' + K + ' 次解混淆';
+  if (b) b.textContent = '生成链一览（1–' + K + ' 混淆 + 1–' + K + ' 解混淆）';
   const f = document.getElementById('fwdSub');
   if (f) f.textContent = '第 1 次 → 第 ' + K + ' 次（逐次叠加；自动范围默认 20，上限 100）';
   const r = document.getElementById('revSub');
@@ -627,10 +649,10 @@ function setProgress(p, msg){
 }
 function setBusyUI(on){
   $('#btnAuto').disabled = on;
-  $('#btnAutoDecode').disabled = on;
-  $('#btnShot').disabled = on;
-  $('#btnEnc').disabled = on;
-  $('#btnDec').disabled = on;
+  $('#btnSmart').disabled = on;
+  $('#btnSingle').disabled = on;
+  $('#btnBatchRun').disabled = on;
+  $('#btnBatchPick').disabled = on;
 }
 
 /* 与原图逐像素比对（RGB 完全一致才算同像素） */
@@ -778,9 +800,9 @@ async function buildSource(img){
   if ($('#shotTools')) $('#shotTools').hidden = true;
   resetFlow();
   if (typeof updatePickNote === 'function') updatePickNote();
-  $('#fwdGrid').innerHTML = '<div class="empty">尚未生成。点击「自动模式」生成 1–' + rangeK() + ' 次混淆链。</div>';
-  $('#revGrid').innerHTML = '<div class="empty">尚未生成。点击「自动模式」生成 1–' + rangeK() + ' 次解混淆链。</div>';
-  setProgress(0.2, '曲线就绪，可执行自动模式 / 自动解码');
+  $('#fwdGrid').innerHTML = '<div class="empty">尚未生成。点击「生成链一览」生成 1–' + rangeK() + ' 次混淆链。</div>';
+  $('#revGrid').innerHTML = '<div class="empty">尚未生成。点击「生成链一览」生成 1–' + rangeK() + ' 次解混淆链。</div>';
+  setProgress(0.2, '曲线就绪，可点「一键解码」');
 }
 
 async function handleFile(file){
@@ -987,8 +1009,18 @@ function addAutoCard(grid, i, c, tied){
     updatePickNote();
   });
   el.appendChild(cb);
-  el.addEventListener('click', () => openCandidate(i));
+  el.addEventListener('click', () => selectCandidate(i));
+  el.addEventListener('dblclick', () => openCandidate(i));
   grid.appendChild(el);
+}
+
+async function selectCandidate(i){
+  const c = state.autoCands && state.autoCands[i];
+  if (!c) return;
+  state.chosenIdx = i;
+  document.querySelectorAll('#autoGrid .thumb').forEach((el, k) => el.classList.toggle('task-pick', k === i));
+  await showAutoBest(c, state.autoTiedN, i);
+  setProgress(1, '已选定 #' + (i + 1) + '「' + actionLabel(c) + '」· ' + c.score.toFixed(2) + ' 分（双击卡片可看大图）');
 }
 
 async function openCandidate(i){
@@ -1008,7 +1040,7 @@ async function openCandidate(i){
   $('#lbDl').onclick = () => saveURL(url, 'obf_auto_' + c.action + '_' + String(c.k).padStart(2, '0') + '.png');
 }
 
-async function showAutoBest(c, tiedN){
+async function showAutoBest(c, tiedN, chosenIdx){
   const data = computeCandidate(c);
   const url = toURL(data, state.W, state.H, state.W);
   $('#autoBestImg').src = url;
@@ -1019,7 +1051,7 @@ async function showAutoBest(c, tiedN){
   h.style.fontWeight = '600';
   h.style.fontSize = '15px';
   h.style.marginBottom = '6px';
-  h.textContent = '最优候选（匹配完整度最高）：' + actionLabel(c);
+  h.textContent = (typeof chosenIdx === 'number' ? '已选结果（#' + (chosenIdx + 1) + '）：' : '最清晰候选（匹配完整度最高）：') + actionLabel(c);
   info.appendChild(h);
   const rows = [
     ['清晰度', c.score.toFixed(2) + ' 分（MAD ' + c.mad.toFixed(2) + '）'],
@@ -1034,9 +1066,18 @@ async function showAutoBest(c, tiedN){
     info.appendChild(d);
   });
   const btn = document.createElement('button');
-  btn.textContent = '下载最优 PNG';
-  btn.onclick = () => saveURL(url, 'obf_auto_best_' + c.action + '_' + String(c.k).padStart(2, '0') + '.png');
+  btn.textContent = '下载这张 PNG';
+  btn.onclick = () => saveURL(url, 'obf_auto_' + c.action + '_' + String(c.k).padStart(2, '0') + '.png');
   info.appendChild(btn);
+  const btnSave = document.createElement('button');
+  btnSave.textContent = '保存这张到历史';
+  btnSave.style.marginLeft = '6px';
+  btnSave.onclick = () => {
+    historyStore.push(Object.assign(candidateToItem(c, typeof chosenIdx === 'number' ? chosenIdx : 0), { time: Date.now() }));
+    renderHistory();
+    setProgress(1, '已保存到网页历史（' + historyStore.length + ' 条）');
+  };
+  info.appendChild(btnSave);
 }
 
 async function runAutoDecode(opts){
@@ -1087,7 +1128,7 @@ async function runAutoDecode(opts){
   const tiedN = list.filter(c => top - c.score <= AUTO_TOL).length;
   const bestC = list[0];
 
-  /* 展示顺序：第 1 位固定「原图」，第 2 位固定「解混淆 1 次」，其余按匹配完整度从高到低 */
+  /* 展示序（按你此前指定）：第 1 位「原图」、第 2 位「解混淆 1 次」，其余按匹配完整度降序 */
   const noneC = list.find(c => c.action === 'none');
   const dec1C = list.find(c => c.action === 'dec' && c.k === 1);
   const rest = list.filter(c => c !== noneC && c !== dec1C);
@@ -1097,6 +1138,7 @@ async function runAutoDecode(opts){
   state.autoBest = bestC;
   state.autoTiedN = tiedN;
   state.picked = new Set();
+  state.chosenIdx = 0;
 
   const grid = $('#autoGrid');
   grid.innerHTML = '';
@@ -1104,7 +1146,7 @@ async function runAutoDecode(opts){
   updatePickNote();
 
   const total = once ? 2 : (1 + rangeK() * 2);
-  $('#autoNote').textContent = (once ? '自动截混淆图（仅解 1 次）· ' : '') + total + ' 个候选 · 展示：原图 → 解混淆 1 次 → 其余按匹配完整度降序 · 最高 ' + top.toFixed(2) + ' 分' + (tiedN > 1 ? ' · 并列最优 ' + tiedN + ' 张' : '');
+  $('#autoNote').textContent = (once ? '自动截混淆图（仅解 1 次）· ' : '') + total + ' 个候选 · 原图 / 解 1 次固定在前，其余按完整度降序 · 最高 ' + top.toFixed(2) + ' 分' + (tiedN > 1 ? ' · 并列 ' + tiedN + ' 张' : '') + ' · 点选一张作为结果';
   $('#autoSec').hidden = false;
 
   await showAutoBest(bestC, tiedN);
@@ -1195,21 +1237,22 @@ async function runShotDecode(){
   if (!out.ok) addRow('提示', '若截图经过缩放 / 二次压缩，像素映射被破坏，无法还原；请用原图或 1:1 截图');
 
   if (res){
-    const bCrop = document.createElement('button');
-    bCrop.textContent = '下载裁剪块 PNG（未缩放）';
-    bCrop.style.marginRight = '8px';
-    bCrop.onclick = () => saveURL(toURL(res.crop, rect.w, rect.h, rect.w), 'obf_shot_crop_' + rect.w + 'x' + rect.h + '.png');
-    info.appendChild(bCrop);
     const bDec = document.createElement('button');
     bDec.textContent = '下载解码结果 PNG';
     bDec.onclick = () => saveURL(toURL(res.data, rect.w, rect.h, rect.w), 'obf_shot_decoded_' + rect.w + 'x' + rect.h + '_k' + res.k + '.png');
     info.appendChild(bDec);
-    const bRestore = document.createElement('button');
-    bRestore.textContent = '自动还原（按当前选项）';
-    bRestore.style.marginLeft = '8px';
-    bRestore.title = '勾选上方「自动截混淆图」时只解 1 次；否则跑自动解码 + 自动模式';
-    bRestore.onclick = () => runAutoRestore();
-    info.appendChild(bRestore);
+    const bSave = document.createElement('button');
+    bSave.textContent = '保存到历史';
+    bSave.style.marginLeft = '6px';
+    bSave.onclick = () => {
+      const url = toURL(res.data, rect.w, rect.h, rect.w);
+      historyStore.push({ label: '截图解码 · ' + rect.w + '×' + rect.h + ' · 解 ' + res.k + ' 次',
+        score: res.score, url, thumb: thumbURL(res.data, rect.w, rect.h, 200),
+        download: 'obf_shot_' + rect.w + 'x' + rect.h + '_k' + res.k + '.png', time: Date.now() });
+      renderHistory();
+      setProgress(1, '已保存到网页历史（' + historyStore.length + ' 条）');
+    };
+    info.appendChild(bSave);
   }
 
   $('#dlShot').onclick = () => {
@@ -1489,97 +1532,218 @@ async function applyManualCrop(){
   } finally { state.busy = false; setBusyUI(false); }
 }
 
-/* ----- 衔接流程（自动还原 / 自动截混淆图） ----- */
+/* ----- 衔接流程（一键解码后按「自动截混淆图」选项继续） ----- */
 async function continueChain(){
   const once = !!(document.getElementById('optOneCut') && document.getElementById('optOneCut').checked);
   if (once){
     const t0 = performance.now();
     await runAutoDecode({ once: true });
     const c = state.autoBest || (state.autoCands && state.autoCands[0]);
-    flowLog('② 自动截混淆图（仅解 1 次）', c ? ('只执行一次解混淆：' + actionLabel(c) + ' · 清晰度 ' + c.score.toFixed(2) + ' 分 · ' + Math.round(performance.now() - t0) + ' ms') : '未生成结果');
-    setProgress(1, '自动截混淆图完成（仅解混淆 1 次）· 详见「处理日志」');
+    flowLog('② 自动截混淆图（仅解 1 次）', c ? ('只执行一次解混淆：' + actionLabel(c) + ' · ' + c.score.toFixed(2) + ' 分 · ' + Math.round(performance.now() - t0) + ' ms') : '未生成结果');
+    setProgress(1, '自动截混淆图完成（仅解混淆 1 次）· 点选结果即可保存');
     return;
   }
   const t0 = performance.now();
   await runAutoDecode();
   const bestC = state.autoBest || (state.autoCands && state.autoCands[0]);
-  flowLog('② 自动解码（搜索最清晰）', bestC ? ('候选 ' + state.autoCands.length + ' 个 · 最优「' + actionLabel(bestC) + '」清晰度 ' + bestC.score.toFixed(2) + ' 分 · ' + Math.round(performance.now() - t0) + ' ms') : '未生成候选');
-  await tick();
-  const tAuto = performance.now();
-  const K3 = rangeK();
-  await runAuto();
-  flowLog('③ 自动模式', '已生成 混淆链 1–' + K3 + ' 次 与 解混淆链 1–' + K3 + ' 次，共 ' + (K3 * 2) + ' 张一览 · ' + Math.round(performance.now() - tAuto) + ' ms');
-  setProgress(1, '流程完成：① 裁剪替换 → ② 自动解码 → ③ 自动模式（详见「处理日志」）');
-}
-async function runAutoRestore(){
-  if (state.busy) return;
-  if (!state.data){ setProgress(0, '请先完成截图解码得到裁剪图'); return; }
-  const once = !!(document.getElementById('optOneCut') && document.getElementById('optOneCut').checked);
-  flowLog('自动还原', '按当前选项执行：' + (once ? '自动截混淆图（仅解 1 次）' : '自动解码（1–' + rangeK() + ' 全量）+ 自动模式'));
-  await continueChain();
+  flowLog('② 解码排行', bestC ? ('候选 ' + state.autoCands.length + ' 个 · 最清晰「' + actionLabel(bestC) + '」' + bestC.score.toFixed(2) + ' 分 · ' + Math.round(performance.now() - t0) + ' ms') : '未生成候选');
+  setProgress(1, '已完成：裁剪 → 解码排行。点选一张作为结果，或点「生成链一览」查看 1–' + rangeK() + ' 次混淆/解混淆全览。');
 }
 
-/* ----- 批量一条龙（多图） ----- */
+/* ----- 多图批量：每个图块一个任务，点开才解码并按完整度排行 ----- */
+/* 只保存分数与缩略图；全尺寸像素在点选时按次数重算，避免多任务同时驻留大数组 */
+function taskCandidateData(task, c){
+  let cur = task.crop;
+  if (c.action === 'none') return cur.slice();
+  const order = gilbertOrder(task.w, task.h), L = goldenStep(task.w * task.h);
+  for (let i = 0; i < c.k; i++) cur = xfqShift(cur, task.w, task.h, order, L, -1);
+  return cur;
+}
+
+function taskCandidates(task){
+  const { w, h, crop } = task;
+  const order = gilbertOrder(w, h), L = goldenStep(w * h);
+  const st = (w * h > 250000) ? 2 : 1;
+  const out = [];
+  const base = madScore(crop, w, h, st);
+  out.push({ action: 'none', k: 0, mad: base.mad, score: base.score, url: thumbURL(crop, w, h, 160) });
+  let cur = crop;
+  for (let k = 1; k <= task.range; k++){
+    cur = xfqShift(cur, w, h, order, L, -1);
+    const m = madScore(cur, w, h, st);
+    out.push({ action: 'dec', k, mad: m.mad, score: m.score, url: thumbURL(cur, w, h, 160) });
+  }
+  /* 排行：完整度（清晰度分）从高到低；分数并列时解混淆次数大者优先 */
+  const ranked = out.slice().sort((a, b) => {
+    if (Math.abs(b.score - a.score) > 0.01) return b.score - a.score;
+    return b.k - a.k;
+  });
+  return { all: out, ranked, baseMad: base.mad };
+}
+
 function batchRender(){
-  const grid = $('#batchGrid');
-  if (!grid) return;
-  grid.innerHTML = '';
+  const list = $('#batchList');
+  if (!list) return;
+  list.innerHTML = '';
   if (!batchItems.length){
-    grid.innerHTML = '<div class="empty">尚未添加图片。点「选择多张图片」可一次选多张，再点「一键处理全部」。</div>';
+    list.innerHTML = '<div class="empty">尚未添加图片。选图后点「一键处理」，每张图会按检测到的图块生成一个任务；点开任务即开始解码并按完整度排行。</div>';
     return;
   }
-  $('#batchNote').textContent = '共 ' + batchItems.length + ' 张 · 完成 ' + batchItems.filter(x => x.status === 'done').length + ' 张';
-  batchItems.forEach((it, i) => {
-    const el = document.createElement('div'); el.className = 'thumb';
-    const img = document.createElement('img'); img.src = it.decUrl || it.thumb; img.alt = it.name;
+  const doneN = batchItems.filter(t => t.status === 'ready').length;
+  $('#batchNote').textContent = '共 ' + batchItems.length + ' 个任务 · 已就绪 ' + doneN + ' 个 · 点开任务即解码并按完整度排行';
+  batchItems.forEach((t, i) => list.appendChild(taskEl(t, i)));
+}
+
+function taskEl(t, i){
+  const box = document.createElement('div');
+  box.className = 'task';
+  const head = document.createElement('div');
+  head.className = 'task-head';
+  const img = document.createElement('img');
+  img.src = t.thumb || '';
+  img.alt = t.name;
+  const title = document.createElement('div');
+  title.className = 'task-title';
+  const b = document.createElement('b');
+  b.textContent = '#' + (i + 1) + ' · ' + t.name;
+  const sp = document.createElement('span');
+  sp.textContent = t.status === 'ready'
+    ? ('图块 ' + t.w + '×' + t.h + (t.rect && (t.rect.x || t.rect.y) ? (' @ ' + t.rect.x + ',' + t.rect.y) : '') + ' · 点开解码')
+    : (t.status === 'fail' ? (t.label || '处理失败') : '待处理');
+  title.appendChild(b); title.appendChild(sp);
+  const spacer = document.createElement('span'); spacer.className = 'spacer';
+  const arrow = document.createElement('button');
+  arrow.className = 'ghost';
+  arrow.textContent = t.open ? '收起' : '展开';
+  head.appendChild(img); head.appendChild(title); head.appendChild(spacer); head.appendChild(arrow);
+
+  const body = document.createElement('div');
+  body.className = 'task-body';
+  body.hidden = !t.open;
+
+  head.addEventListener('click', async () => {
+    if (t.status === 'fail'){ setProgress(0, t.label || '该任务处理失败'); return; }
+    t.open = !t.open;
+    if (t.open){
+      body.hidden = false;
+      arrow.textContent = '收起';
+      if (!t.cands) await taskDecode(t, body);
+      else taskPaint(t, body);
+    } else {
+      body.hidden = true;
+      arrow.textContent = '展开';
+    }
+  });
+
+  box.appendChild(head);
+  box.appendChild(body);
+  if (t.open && t.cands) taskPaint(t, body);
+  return box;
+}
+
+function taskPaint(t, body){
+  body.innerHTML = '';
+  /* 已选结果展示 */
+  const sel = document.createElement('div');
+  sel.className = 'task-sel';
+  const im = document.createElement('img');
+  const info = document.createElement('div');
+  info.className = 'info';
+  const chosen = t.chosen;
+  if (chosen){
+    im.src = chosen.urlFull;
+    info.innerHTML = '<div><b>已选结果</b>：' + taskLabel(chosen) + '</div>' +
+      '<div><b>匹配完整度</b>：' + chosen.score.toFixed(2) + ' 分（MAD ' + chosen.mad.toFixed(2) + '）</div>' +
+      '<div><b>图块</b>：' + t.w + '×' + t.h + '</div>';
+    const save = document.createElement('button');
+    save.textContent = '保存这张到历史';
+    save.onclick = () => { saveTaskToHistory(t); };
+    info.appendChild(save);
+    const dl = document.createElement('button');
+    dl.textContent = '下载 PNG';
+    dl.style.marginLeft = '6px';
+    dl.onclick = () => saveURL(chosen.urlFull, 'obf_task_' + (batchItems.indexOf(t) + 1) + '_' + chosen.action + chosen.k + '.png');
+    info.appendChild(dl);
+  } else {
+    im.src = t.cropUrl;
+    info.innerHTML = '<div><b>请从下方排行中点选一张</b>作为该任务的结果</div>' +
+      '<div><b>图块</b>：' + t.w + '×' + t.h + ' · 候选 ' + t.cands.ranked.length + ' 个</div>';
+  }
+  sel.appendChild(im); sel.appendChild(info);
+  body.appendChild(sel);
+
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  const best = t.cands.ranked[0];
+  t.cands.ranked.forEach((c, idx) => {
+    const el = document.createElement('div');
+    el.className = 'thumb' + (t.chosen && t.chosen.action === c.action && t.chosen.k === c.k ? ' task-pick' : '');
+    const im2 = document.createElement('img'); im2.src = c.url; im2.alt = taskLabel(c); im2.loading = 'lazy';
     const meta = document.createElement('div'); meta.className = 'meta';
-    const a = document.createElement('span'); a.className = 'idx'; a.textContent = '#' + (i + 1) + ' · ' + it.name.slice(0, 14);
-    const b = document.createElement('span'); b.className = 'stat' + (it.status === 'done' ? ' ok' : '');
-    b.textContent = it.status === 'done' ? (it.ok === false ? '未达阈值 · ' : '') + it.label : (it.status === 'fail' ? (it.label || '失败') : (it.status === 'running' ? '处理中…' : '待处理'));
-    meta.appendChild(a); meta.appendChild(b);
-    el.appendChild(img); el.appendChild(meta);
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'pick'; cb.checked = !!it.pick;
-    cb.addEventListener('click', (e) => e.stopPropagation());
-    cb.addEventListener('change', () => { it.pick = cb.checked; });
-    el.appendChild(cb);
+    const a = document.createElement('span'); a.className = 'idx'; a.textContent = '#' + (idx + 1) + ' ' + taskLabel(c);
+    const bb = document.createElement('span'); bb.className = 'stat' + (idx === 0 ? ' ok' : ''); bb.textContent = c.score.toFixed(1) + ' 分';
+    meta.appendChild(a); meta.appendChild(bb);
+    el.appendChild(im2); el.appendChild(meta);
+    if (c === best){
+      const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '最清晰'; el.appendChild(bd);
+    }
     el.addEventListener('click', () => {
-      if (!it.decUrl){ setProgress(0, it.status === 'done' ? '' : '该图尚未处理完成'); return; }
-      const lb = $('#lightbox');
-      $('#lbTitle').textContent = '批量 · ' + it.name;
-      $('#lbImg').src = it.decUrl;
-      $('#lbInfo').textContent = it.detail || it.label || '';
-      lb.hidden = false;
-      $('#lbDl').onclick = () => saveURL(it.decUrl, 'obf_batch_' + (i + 1) + '.png');
+      const data = taskCandidateData(t, c);
+      t.chosen = { action: c.action, k: c.k, mad: c.mad, score: c.score, urlFull: toURL(data, t.w, t.h, t.w), thumb: c.url };
+      taskPaint(t, body);
+      setProgress(1, '已选定 #' + (batchItems.indexOf(t) + 1) + '：' + taskLabel(c) + ' · ' + c.score.toFixed(2) + ' 分');
     });
     grid.appendChild(el);
   });
+  body.appendChild(grid);
 }
+
+function taskLabel(c){
+  return c.action === 'none' ? '原样' : ('解混淆 ' + c.k + ' 次');
+}
+
+async function taskDecode(t, body){
+  if (t.decoding) return;
+  t.decoding = true;
+  body.hidden = false;
+  body.innerHTML = '<div class="empty">解码中：按完整度评估 ' + (t.range + 1) + ' 个候选…</div>';
+  await tick();
+  try {
+    t.cands = taskCandidates(t);
+    t.status = 'ready';
+    t.open = true;
+    if (!t.chosen) t.chosen = null;
+  } catch (e){
+    t.status = 'fail'; t.label = '解码失败：' + e.message;
+  }
+  t.decoding = false;
+  batchRender();
+  if (t.cands) setProgress(1, '任务 #' + (batchItems.indexOf(t) + 1) + ' 解码完成 · 最清晰 ' + taskLabel(t.cands.ranked[0]) + ' · ' + t.cands.ranked[0].score.toFixed(2) + ' 分');
+}
+
 function batchPickFiles(files){
   const arr = Array.from(files || []).filter(f => /^image\//.test(f.type || ''));
   if (!arr.length) return;
-  arr.forEach(f => {
-    const it = { id: 'b' + Date.now() + Math.random().toString(36).slice(2, 6), name: f.name, file: f, status: 'pending', pick: false };
-    batchItems.push(it);
-    const fr = new FileReader();
-    fr.onload = () => { it.thumb = fr.result; batchRender(); };
-    fr.readAsDataURL(f);
-  });
+  batchItems = batchItems.concat(arr.map(f => ({
+    id: 'b' + Date.now() + Math.random().toString(36).slice(2, 6),
+    name: f.name, file: f, status: 'pending', open: false, chosen: null, cands: null
+  })));
   batchRender();
-  setProgress(0, '已添加 ' + arr.length + ' 张，点「一键处理全部」开始');
+  setProgress(0, '已添加 ' + arr.length + ' 张，点「一键处理」开始识别与裁剪');
 }
+
 async function batchRun(){
   if (state.busy){ setProgress(0, '当前有任务在运行'); return; }
   if (!batchItems.length){ setProgress(0, '请先选择图片（可多选）'); return; }
   state.busy = true; setBusyUI(true);
   const doCrop = !!($('#batchDoCrop') && $('#batchDoCrop').checked);
   const R = rangeK();
-  let okN = 0;
+  const src = batchItems.slice();
+  batchItems = [];
   try {
-    for (let idx = 0; idx < batchItems.length; idx++){
-      const it = batchItems[idx];
-      if (it.status === 'done' && it.decUrl){ if (it.ok !== false) okN++; continue; }
-      it.status = 'running'; batchRender();
-      setProgress(0.05 + idx / batchItems.length * 0.9, '批量：处理 ' + (idx + 1) + '/' + batchItems.length + ' · ' + it.name);
+    for (let i = 0; i < src.length; i++){
+      const it = src[i];
+      setProgress(0.05 + i / src.length * 0.85, '识别 ' + (i + 1) + '/' + src.length + ' · ' + it.name);
       await tick();
       try {
         const img = await loadImageEl(it.file);
@@ -1587,46 +1751,71 @@ async function batchRun(){
         const c = document.createElement('canvas'); c.width = W0; c.height = H0;
         const cx = c.getContext('2d'); cx.drawImage(img, 0, 0);
         const data = new Uint8ClampedArray(cx.getImageData(0, 0, W0, H0).data);
-        let outData = null, rect = null, res = null, ok = false;
+        const thumb = thumbURL(data, W0, H0, 96);
         if (doCrop){
-          const out = scanShot(data, W0, H0, R);
-          rect = out.rect; res = out.res;
-          if (out.det && out.res){ outData = out.res.data; ok = !!out.ok; }
+          let rects = detectCandidates(data, W0, H0);
+          /* 去掉「整图」兜底框（存在真实图块时），并剔除面积过小的碎片，最多保留 4 块 */
+          if (rects.length > 1){
+            const big = rects.filter(r => !(r.x === 0 && r.y === 0 && r.w === W0 && r.h === H0));
+            if (big.length) rects = big;
+            const maxA = Math.max.apply(null, rects.map(r => r.w * r.h));
+            rects = rects.filter(r => r.w * r.h >= maxA * 0.2).slice(0, 4);
+          }
+          if (!rects.length) rects = [{ x: 0, y: 0, w: W0, h: H0 }];
+          rects.forEach((r, j) => {
+            batchItems.push({
+              id: it.id + '_' + j, name: it.name + (rects.length > 1 ? (' #' + (j + 1)) : ''),
+              status: 'ready', open: false, chosen: null, cands: null,
+              thumb, rect: r, w: r.w, h: r.h, range: R,
+              crop: cropOf(data, W0, H0, r.x, r.y, r.w, r.h),
+              cropUrl: toURL(cropOf(data, W0, H0, r.x, r.y, r.w, r.h), r.w, r.h, r.w)
+            });
+          });
         } else {
-          rect = { x: 0, y: 0, w: W0, h: H0 };
-          res = decodeRegion(data, W0, H0, 0, 0, W0, H0, R);
-          if (res){ outData = res.data; ok = res.k > 0 && res.mad <= 70 && res.mad <= res.cropMad * 0.8; }
+          batchItems.push({
+            id: it.id, name: it.name, status: 'ready', open: false, chosen: null, cands: null,
+            thumb, rect: { x: 0, y: 0, w: W0, h: H0 }, w: W0, h: H0, range: R,
+            crop: data, cropUrl: toURL(data, W0, H0, Math.min(W0, 900))
+          });
         }
-        if (outData && res && rect){
-          it.decUrl = toURL(outData, rect.w, rect.h, rect.w);
-          it.thumb2 = thumbURL(outData, rect.w, rect.h, 240);
-          it.status = 'done';
-          it.label = (doCrop ? ('裁 ' + rect.w + '×' + rect.h + ' → ') : '整图 → ') + '解 ' + res.k + ' 次 · ' + res.score.toFixed(1) + '分';
-          it.detail = (doCrop ? '裁剪框 x=' + rect.x + ', y=' + rect.y + ', ' + rect.w + '×' + rect.h + ' · ' : '整图 ' + W0 + '×' + H0 + ' · ') +
-            '解混淆 ' + res.k + ' 次 · MAD ' + res.mad.toFixed(2) + ' · 匹配完整度 ' + res.score.toFixed(2) + ' 分' + (ok ? '' : '（清晰度未达阈值，可能被缩放/压缩）');
-          it.ok = ok; if (ok) okN++;
-          it.rect = rect; it.k = res.k; it.score = res.score; it.mad = res.mad;
-        } else {
-          it.status = 'fail'; it.label = '未找到候选';
-        }
-      } catch (e){ it.status = 'fail'; it.label = '解码失败'; }
+      } catch (e){
+        batchItems.push({ id: it.id, name: it.name, status: 'fail', label: '读取失败：' + e.message, open: false, cands: null, w: 0, h: 0 });
+      }
       batchRender();
-      await tick();
     }
-    flowLog('批量一条龙', '共 ' + batchItems.length + ' 张 · 识别/裁剪/解码完成 ' + okN + ' 张 · 可勾选预览或保存到网页历史');
-    setProgress(1, '批量一条龙完成：完成 ' + okN + ' / ' + batchItems.length + ' 张');
+    flowLog('批量识别', '共 ' + src.length + ' 张 → 生成 ' + batchItems.length + ' 个任务（' + (doCrop ? '按检测图块' : '按整图') + '）· 点开任务即解码');
+    setProgress(1, '识别完成：' + batchItems.length + ' 个任务。点开任一任务开始解码并按完整度排行。');
   } finally { state.busy = false; setBusyUI(false); }
 }
-function batchSaveHistory(){
-  const picks = batchItems.filter(x => x.pick && x.status === 'done' && x.decUrl);
-  const arr = picks.length ? picks : batchItems.filter(x => x.status === 'done' && x.decUrl);
-  if (!arr.length){ setProgress(0, '没有可保存的已处理图片'); return; }
-  arr.forEach((it, i) => {
-    historyStore.push({ label: '批量 #' + (batchItems.indexOf(it) + 1) + ' · ' + (it.label || ''), score: it.score, url: it.decUrl,
-      thumb: it.thumb2 || it.decUrl, download: 'obf_batch_history_' + (i + 1) + '.png', time: Date.now() });
+
+function saveTaskToHistory(t){
+  if (!t.chosen){ setProgress(0, '请先在任务中点选一张结果'); return; }
+  const idx = batchItems.indexOf(t) + 1;
+  historyStore.push({
+    label: '任务 #' + idx + ' · ' + t.name + ' · ' + taskLabel(t.chosen),
+    score: t.chosen.score, url: t.chosen.urlFull, thumb: t.chosen.thumb || t.chosen.urlFull,
+    download: 'obf_task_' + idx + '.png', time: Date.now()
   });
   renderHistory();
-  setProgress(1, '已保存 ' + arr.length + ' 张到网页历史（仅本次会话）');
+  setProgress(1, '已保存任务 #' + idx + ' 到网页历史（' + historyStore.length + ' 条）');
+}
+
+/* ---------- 一键解码（合并入口） ---------- */
+async function runSmart(){
+  if (state.busy) return;
+  if (!state.data){ setProgress(0, '请先载入图片'); return; }
+  const doCrop = !!($('#optCrop') && $('#optCrop').checked);
+  if (doCrop){
+    await runShotDecode();
+  } else {
+    resetFlow();
+    $('#shotSec').hidden = true;
+    flowLog('一键解码', '已关闭自动裁剪 → 对整图做解码排行（1–' + rangeK() + ' 次）');
+    await runAutoDecode();
+    const b = state.autoBest;
+    if (b) flowLog('解码结果', '最清晰「' + actionLabel(b) + '」· ' + b.score.toFixed(2) + ' 分');
+    setProgress(1, '一键解码完成（整图）：' + (b ? actionLabel(b) + ' · ' + b.score.toFixed(2) + ' 分' : '无候选'));
+  }
 }
 
 /* ---------- 事件绑定 ---------- */
@@ -1666,7 +1855,8 @@ $('#range').addEventListener('change', () => {
 });
 updateRangeLabels();
 $('#btnAuto').addEventListener('click', runAuto);
-$('#btnAutoDecode').addEventListener('click', () => runAutoDecode());
+$('#btnSmart').addEventListener('click', runSmart);
+$('#btnSingle').addEventListener('click', () => runSingle($('#singleMode').value));
 $('#btnPickPreview').addEventListener('click', previewPicked);
 $('#btnPickSave').addEventListener('click', savePickedToHistory);
 $('#btnClearHist').addEventListener('click', () => { historyStore.length = 0; renderHistory(); setProgress(0, '网页历史已清空'); });
@@ -1677,18 +1867,15 @@ $('#btnApplyCrop').addEventListener('click', applyManualCrop);
 $('#btnBatchPick').addEventListener('click', () => $('#batchFiles').click());
 $('#batchFiles').addEventListener('change', (e) => { batchPickFiles(e.target.files); e.target.value = ''; });
 $('#btnBatchRun').addEventListener('click', batchRun);
-$('#btnBatchHist').addEventListener('click', batchSaveHistory);
 $('#pvClose').addEventListener('click', () => { $('#pickOverlay').hidden = true; });
 $('#pickOverlay').addEventListener('click', (e) => { if (e.target === $('#pickOverlay')) $('#pickOverlay').hidden = true; });
-$('#btnShot').addEventListener('click', runShotDecode);
+
 $('#dlFlow').addEventListener('click', () => {
   const txt = window.__flowText || '（暂无日志）';
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(() => setProgress(1, '处理日志已复制到剪贴板')).catch(() => {});
   }
 });
-$('#btnEnc').addEventListener('click', () => runSingle('enc'));
-$('#btnDec').addEventListener('click', () => runSingle('dec'));
 $('#dlFwd').addEventListener('click', () => downloadSheet($('#fwdGrid'), 'obf_forward_sheet.png'));
 $('#dlRev').addEventListener('click', () => downloadSheet($('#revGrid'), 'obf_reverse_sheet.png'));
 $('#dlAuto').addEventListener('click', () => downloadSheet($('#autoGrid'), 'obf_auto_sheet.png'));
