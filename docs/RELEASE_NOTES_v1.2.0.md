@@ -38,7 +38,7 @@
    - 「子站」区块新增封面卡片（链接 `gilbert-obfuscator/`，`s.gilbert`）；
    - 统计「Sub-sites」2 → 3。
 3. **HuiYE/README.md**：子站清单与目录树补充 `gilbert-obfuscator/`。
-4. **GitHub 根站 `Songyuanhong-nnn.github.io/index.html`**：项目卡片与子站卡片各加一张，指向 `https://www.huiye-biotech.com/gilbert-obfuscator/`（`p.gilbert` / `site.gilbert.d` 双语）。
+4. **GitHub 根站 `Songyuanhong-nnn.github.io/index.html`**：项目卡片与子站卡片各加一张，指向 `https://songyuanhong-nnn.github.io/gilbert-obfuscator/`（`p.gilbert` / `site.gilbert.d` 双语）。
 5. **Gilbert-Obfuscator 项目主页 `docs/index.html`**：同样加入「就在本页直接运行」嵌入区块（iframe → `./app.html`，中英 i18n 94 键全覆盖），并升级 v1.2.0、把「自动解码候选」统计改为「41（默认）· 201（上限）」。
 
 ## 四、Releases 策略（按需求）
@@ -62,3 +62,10 @@
 - **Songyuanhong-nnn.github.io**：更新 `index.html`。
 - **Gilbert-Obfuscator 仓库**（`main`）：更新 `index.html`、`docs/app.html`、`docs/index.html`、`CHANGELOG.md`、`README*.md`、`docs/USAGE*.md`、`docs/ALGORITHM.md`，新增 `docs/RELEASE_NOTES_v1.2.0.md`；**不新建 Release**。
 - **微信**：通过个人微信（优先渠道）发送 `GilbertObfuscator-v1.2.0.html`；若个人微信不可用则回退企业微信单聊。
+
+
+---
+
+## 七、备注（域名）
+
+`huiye-biotech.com` / `www.huiye-biotech.com` 当前 DNS 查询为 NXDOMAIN（域名不存在），而 HuiYE 仓库的 `CNAME` 仍指向该域：`songyuanhong-nnn.github.io/HuiYE/*` 会 301 跳转到已失效的域名。因此本次把同一子站同时部署到根站 **`https://songyuanhong-nnn.github.io/gilbert-obfuscator/`** 作为可访问入口，并把 README 中的链接指向该地址。HuiYE 仓库中的 `gilbert-obfuscator/` 依然保留，域名恢复后即可直接使用。

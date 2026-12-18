@@ -16,7 +16,7 @@ Gilbert space-filling curve pixel permutation · single HTML file · 1–100 rou
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) ·
 [Deutsch](docs/i18n/de.md) · [Français](docs/i18n/fr.md) · [Español](docs/i18n/es.md) · [Português](docs/i18n/pt.md) · [Русский](docs/i18n/ru.md) · [العربية](docs/i18n/ar.md)
 
-[Run in-browser](https://www.huiye-biotech.com/gilbert-obfuscator/) · [Project site](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/) · [Standalone app](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html) · [Manual](docs/USAGE.en.md) · [Algorithm](docs/ALGORITHM.md) · [Changelog](CHANGELOG.md)
+[Run in-browser](https://songyuanhong-nnn.github.io/gilbert-obfuscator/) · [Project site](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/) · [Standalone app](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html) · [Manual](docs/USAGE.en.md) · [Algorithm](docs/ALGORITHM.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -47,7 +47,7 @@ Gilbert Obfuscator is a **single-file, fully local** image obfuscation / de-obfu
 
 ## Quick start
 
-1. Open <https://www.huiye-biotech.com/gilbert-obfuscator/> (tool embedded in the page) or <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>, or clone the repo and double-click `index.html` (no server, no build, no internet).
+1. Open <https://songyuanhong-nnn.github.io/gilbert-obfuscator/> (tool embedded in the page) or <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>, or clone the repo and double-click `index.html` (no server, no build, no internet).
 2. Drop an image (or paste a screenshot with Ctrl+V).
 3. Pick an action: **Auto mode** / **Auto decode** / **Screenshot decode** / **Single mode**.
 

@@ -17,7 +17,7 @@ Gilbert 空间填充曲线像素置换 · 单文件 HTML · 1–100 次叠加 ·
 [Deutsch](docs/i18n/de.md) · [Français](docs/i18n/fr.md) · [Español](docs/i18n/es.md) ·
 [Português](docs/i18n/pt.md) · [Русский](docs/i18n/ru.md) · [العربية](docs/i18n/ar.md)
 
-[网页内直接运行](https://www.huiye-biotech.com/gilbert-obfuscator/) · [项目主页](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/) · [独立工具页](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html) · [使用手册](docs/USAGE.md) · [算法说明](docs/ALGORITHM.md) · [更新日志](CHANGELOG.md)
+[网页内直接运行](https://songyuanhong-nnn.github.io/gilbert-obfuscator/) · [项目主页](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/) · [独立工具页](https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html) · [使用手册](docs/USAGE.md) · [算法说明](docs/ALGORITHM.md) · [更新日志](CHANGELOG.md)
 
 </div>
 
@@ -48,7 +48,7 @@ Gilbert Obfuscator 是一个**单文件、纯本地**的图片混淆 / 解混淆
 
 ## 快速开始
 
-1. 打开在线版 <https://www.huiye-biotech.com/gilbert-obfuscator/>（网页内嵌运行）或 <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>，或克隆仓库后直接双击 `index.html`（无需服务器、无需构建、无需联网）。
+1. 打开在线版 <https://songyuanhong-nnn.github.io/gilbert-obfuscator/>（网页内嵌运行）或 <https://songyuanhong-nnn.github.io/Gilbert-Obfuscator/app.html>，或克隆仓库后直接双击 `index.html`（无需服务器、无需构建、无需联网）。
 2. 拖入图片（或 Ctrl+V 粘贴截图）。
 3. 选择操作：**自动模式**（双向全览）/ **自动解码**（找最清晰）/ **截图解码**（截图裁剪 + 解码）/ **单次**（手动 N 次）。
 
