@@ -31,6 +31,8 @@ Gilbert Obfuscator runs from a single file: double-click `index.html` (or open <
 
 ### 3.1 Auto mode
 
+> The range comes from the “自动范围” selector: default 20 (1–20 obfuscate + 1–20 de-obfuscate = 40 thumbnails); 16 or 100 selectable (100 → 200 thumbnails).
+
 - **Obfuscation chain**: rounds 1 → 100 (applied cumulatively).
 - **De-obfuscation chain**: starting from the 100-round result, undo one round at a time: de-obfuscate 1 … 100 (the 100th restores the original).
 - Each card shows its index and “match with original”; the 100th card shows “Restored ✓ 100%”.
@@ -39,6 +41,8 @@ Gilbert Obfuscator runs from a single file: double-click `index.html` (or open <
 - On large images at original size, 100 rounds takes a while (every thumbnail is generated).
 
 ### 3.2 Auto decode
+
+> Candidates = 1 + 2R: default R=20 → 41; 16 → 33; 100 → 201.
 
 - 201 candidates: original (1) + obfuscate 1–100 + de-obfuscate 1–100.
 - Score: MAD (mean absolute RGB difference between adjacent pixels, 0–255); sharpness = 100 × (1 − MAD/255).

@@ -32,7 +32,7 @@ header .sub{margin:0;color:var(--muted);font-size:13px}
 .drop .big{font-size:15px}
 .drop .muted{color:var(--muted);font-size:12.5px;margin-top:4px}
 .link{color:var(--accent);text-decoration:underline}
-.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:12.5px;color:var(--muted)}
 .field input,.field select{
@@ -111,7 +111,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
 <div class="wrap">
   <header>
     <h1>图像混淆 / 解混淆器 · Gilbert 曲线</h1>
-    <p class="sub">与 xiaofanqiehunxiao.com 同一算法：Gilbert 空间填充曲线置换 · 1–100 次叠加 · 自动模式一次生成混淆链与解混淆链全览 · 自动解码搜索最清晰 · 纯本地离线运算，图片不上传</p>
+    <p class="sub">与 xiaofanqiehunxiao.com 同一算法：Gilbert 空间填充曲线置换 · 1–100 次叠加（默认 20） · 自动模式一次生成混淆链与解混淆链全览 · 自动解码搜索最清晰 · 纯本地离线运算，图片不上传</p>
     <p class="algo">算法同源：用 Gilbert 空间填充曲线把 2D 像素拉成 1D 序列 u，令 <code>L = round((√5−1)/2 × N)</code>（N = W×H）；每次混淆执行 <code>dst[u[(s+L) mod N]] ← src[u[s]]</code>（曲线序列移位 L），解混淆为反向移位 → 逐像素互逆、无参数。同尺寸、未经二次压缩/缩放的图片，结果可与该站互相解开。默认按原图像素加载，不做缩放；截图解码会用「识别图块 → 裁剪 → 解码」的方式去掉多余的黑边/文字，裁剪不缩放。</p>
   </header>
 
@@ -137,10 +137,18 @@ button.ghost{font-size:12.5px;padding:5px 10px}
         <label for="layers">手动次数 N（1–100）</label>
         <input id="layers" type="number" min="1" max="100" value="4">
       </div>
+      <div class="field">
+        <label for="range">自动范围（默认 20 · 上限 100）</label>
+        <select id="range">
+          <option value="16">16</option>
+          <option value="20" selected>20（默认）</option>
+          <option value="100">100（上限）</option>
+        </select>
+      </div>
     </div>
 
     <div class="actions">
-      <button id="btnAuto" class="primary">自动模式：生成 1–100 次混淆 + 1–100 次解混淆</button>
+      <button id="btnAuto" class="primary">自动模式：生成 1–20 次混淆 + 1–20 次解混淆</button>
       <button id="btnAutoDecode" class="primary">自动解码：搜索最清晰</button>
       <button id="btnShot" class="primary">截图解码：自动裁剪并还原</button>
       <button id="btnEnc">仅混淆 N 次</button>
@@ -173,7 +181,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       <div class="auto-best-info" id="autoBestInfo"></div>
     </div>
     <div class="grid" id="autoGrid"></div>
-    <p class="hint">清晰度口径：MAD = 相邻像素（水平 + 垂直）RGB 平均绝对差，范围 0–255；清晰度 = 100 × (1 − MAD/255)，越高越清晰。候选 = 原样 1 + 混淆 1–100 次 + 解混淆 1–100 次，共 201 个；分数并列阈值 0.01 分。若输入是 xiaofanqiehunxiao.com 混淆过的图（同尺寸、未经微信等二次压缩/缩放），对应次数的「解混淆 k 次」候选会得最高分并 100% 还原。全部计算在本机浏览器内完成，未发起任何网络请求（CSP 已禁止连接）。</p>
+    <p class="hint">清晰度口径：MAD = 相邻像素（水平 + 垂直）RGB 平均绝对差，范围 0–255；清晰度 = 100 × (1 − MAD/255)，越高越清晰。候选 = 原样 1 + 混淆 1–R 次 + 解混淆 1–R 次（R 取上方「自动范围」：默认 20 → 41 个；可选 16 / 100 → 201 个）；分数并列阈值 0.01 分。若输入是 xiaofanqiehunxiao.com 混淆过的图（同尺寸、未经微信等二次压缩/缩放），对应次数的「解混淆 k 次」候选会得最高分并 100% 还原。全部计算在本机浏览器内完成，未发起任何网络请求（CSP 已禁止连接）。</p>
   </section>
 
   <section class="group" id="shotSec" hidden>
@@ -198,7 +206,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       </figure>
     </div>
     <div class="shot-info" id="shotInfo"></div>
-    <p class="hint">检测口径：取四边采样像素三通道中位数为背景色，与背景色差绝对值之和 &gt; 36 记为前景；行投影按 0.35×峰值分段，在各行段内做列投影分段，组合成候选矩形（按面积降序取前 6 个 + 整图兜底）。每个候选按原始像素裁剪（不缩放）后做 1–100 次解混淆取 MAD 最低者，判定成功条件：k ≥ 1 且 MAD ≤ 70 且 ≤ 裁剪前 80%；不成立时对前两个候选的四边做 ±1/±2 像素微调再试。注：Gilbert 混淆块是「错位图」而非噪声图，邻域仍保留，故用背景差与解码验证取代高频判据。失败常见原因：截图被缩放 / 二次压缩（像素映射被破坏）、文字紧贴图片无空隙、混淆块不完整。</p>
+    <p class="hint">检测口径：取四边采样像素三通道中位数为背景色，与背景色差绝对值之和 &gt; 36 记为前景；行投影按 0.35×峰值分段，在各行段内做列投影分段，组合成候选矩形（按面积降序取前 6 个 + 整图兜底）。每个候选按原始像素裁剪（不缩放）后做 1–R 次解混淆取 MAD 最低者（R = 自动范围，默认 20，上限 100），判定成功条件：k ≥ 1 且 MAD ≤ 70 且 ≤ 裁剪前 80%；不成立时对前两个候选的四边做 ±1/±2 像素微调再试。注：Gilbert 混淆块是「错位图」而非噪声图，邻域仍保留，故用背景差与解码验证取代高频判据。失败常见原因：截图被缩放 / 二次压缩（像素映射被破坏）、文字紧贴图片无空隙、混淆块不完整。</p>
   </section>
 
   <section class="group" id="flowSec" hidden>
@@ -209,13 +217,13 @@ button.ghost{font-size:12.5px;padding:5px 10px}
       <button id="dlFlow" class="ghost">复制日志</button>
     </div>
     <ol class="flow" id="flowList"></ol>
-    <p class="hint">截图解码完成后的自动流程（按顺序执行，每步完成即写入本日志）：① 输入替换为裁剪图 → ② 自动解码（搜索最清晰）→ ③ 自动模式（1–100 混淆链 / 解混淆链）。</p>
+    <p class="hint">截图解码完成后的自动流程（按顺序执行，每步完成即写入本日志）：① 输入替换为裁剪图 → ② 自动解码（搜索最清晰）→ ③ 自动模式（1–R 混淆链 / 解混淆链，R = 自动范围，默认 20，上限 100）。</p>
   </section>
 
   <section class="group">
     <div class="group-head">
       <h2>混淆链</h2>
-      <span class="muted">第 1 次 → 第 100 次（逐次叠加）</span>
+      <span class="muted" id="fwdSub">第 1 次 → 第 20 次（逐次叠加；自动范围默认 20，上限 100）</span>
       <span class="spacer"></span>
       <button id="dlFwd" class="ghost">下载一览图</button>
     </div>
@@ -225,7 +233,7 @@ button.ghost{font-size:12.5px;padding:5px 10px}
   <section class="group">
     <div class="group-head">
       <h2>解混淆链</h2>
-      <span class="muted">从第 100 次混淆结果逐次解 → 第 100 次应 100% 还原原图</span>
+      <span class="muted" id="revSub">从第 20 次混淆结果逐次解 → 第 20 次应 100% 还原原图（自动范围默认 20）</span>
       <span class="spacer"></span>
       <button id="dlRev" class="ghost">下载一览图</button>
     </div>
@@ -257,7 +265,8 @@ button.ghost{font-size:12.5px;padding:5px 10px}
    - goldenStep(N)    : L = round((sqrt(5)-1)/2 * N)
    - xfqShift(src,W,H,order,L,dir): dir>0 混淆（曲线序列移位 +L），dir<0 解混淆（-L）
    ====================================================================== */
-const MAX_K = 100; /* 最大混淆 / 解混淆次数 */
+const MAX_K = 100;      /* 上限：最大混淆 / 解混淆次数 */
+const DEFAULT_K = 20;   /* 默认：自动模式 / 自动解码 / 截图解码的范围（上限仍为 MAX_K=100） */
 
 function gilbertOrder(W, H){
   const N = W * H;
@@ -454,13 +463,14 @@ function shotRestored(r){
 }
 
 /* 截图解码全流程：候选矩形逐个解码验证 → 失败时对前两个候选四边做 ±1/±2 像素微调再解码 */
-function scanShot(data, W, H){
+function scanShot(data, W, H, kLimit){
+  const KL = kLimit || MAX_K;
   const cands = detectCandidates(data, W, H);
   if (!cands.length) return { ok: false, reason: 'no-region', det: null, rect: null, res: null, tweak: false, cands: 0 };
   let best = null, bestRect = null, first = null;
   for (let i = 0; i < cands.length; i++){
     const rc = cands[i];
-    const r = decodeRegion(data, W, H, rc.x, rc.y, rc.w, rc.h, MAX_K);
+    const r = decodeRegion(data, W, H, rc.x, rc.y, rc.w, rc.h, KL);
     if (!r) continue;
     if (i === 0) first = r;
     if (shotRestored(r)) return { ok: true, det: rc, rect: { x: rc.x, y: rc.y, w: rc.w, h: rc.h }, res: r, tweak: false, cands: cands.length };
@@ -477,7 +487,7 @@ function scanShot(data, W, H){
         else if (e === 1){ w += d; }
         else if (e === 2){ y += d; h -= d; }
         else { h += d; }
-        const r = decodeRegion(data, W, H, x, y, w, h, MAX_K);
+        const r = decodeRegion(data, W, H, x, y, w, h, KL);
         if (!r) continue;
         if (shotRestored(r)) return { ok: true, det, rect: { x, y, w, h }, res: r, tweak: true, cands: cands.length };
         if (!best || r.mad < best.mad){ best = r; bestRect = { x, y, w, h }; }
@@ -511,6 +521,21 @@ const state = {
 /* ---------- 基础工具 ---------- */
 function tick(){ return new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); }
 function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
+/* 自动流程范围 R：读取「自动范围」下拉（默认 DEFAULT_K=20，上限 MAX_K=100） */
+function rangeK(){
+  const el = document.getElementById('range');
+  const v = el ? parseInt(el.value, 10) : DEFAULT_K;
+  return clamp(v || DEFAULT_K, 1, MAX_K);
+}
+function updateRangeLabels(){
+  const K = rangeK();
+  const b = document.getElementById('btnAuto');
+  if (b) b.textContent = '自动模式：生成 1–' + K + ' 次混淆 + 1–' + K + ' 次解混淆';
+  const f = document.getElementById('fwdSub');
+  if (f) f.textContent = '第 1 次 → 第 ' + K + ' 次（逐次叠加；自动范围默认 20，上限 100）';
+  const r = document.getElementById('revSub');
+  if (r) r.textContent = '从第 ' + K + ' 次混淆结果逐次解 → 第 ' + K + ' 次应 100% 还原原图';
+}
 function setProgress(p, msg){
   $('#pbarFill').style.width = (p * 100).toFixed(1) + '%';
   $('#status').textContent = msg;
@@ -665,8 +690,8 @@ async function buildSource(img){
   $('#autoSec').hidden = true;
   $('#shotSec').hidden = true;
   resetFlow();
-  $('#fwdGrid').innerHTML = '<div class="empty">尚未生成。点击「自动模式」生成 1–100 次混淆链。</div>';
-  $('#revGrid').innerHTML = '<div class="empty">尚未生成。点击「自动模式」生成 1–100 次解混淆链。</div>';
+  $('#fwdGrid').innerHTML = '<div class="empty">尚未生成。点击「自动模式」生成 1–' + rangeK() + ' 次混淆链。</div>';
+  $('#revGrid').innerHTML = '<div class="empty">尚未生成。点击「自动模式」生成 1–' + rangeK() + ' 次解混淆链。</div>';
   setProgress(0.2, '曲线就绪，可执行自动模式 / 自动解码');
 }
 
@@ -689,12 +714,13 @@ async function handleFile(file){
 
 /* ---------- 每帧重算（用于点击查看大图 / 下载） ---------- */
 function computeFrame(chain, n){
-  if (chain === 'rev' && n === MAX_K) return state.data.slice(); /* MAX_K 次解混淆必回原图 */
+  const K = rangeK();
+  if (chain === 'rev' && n === K) return state.data.slice(); /* 第 K 次解混淆必回原图 */
   let cur = state.data.slice();
   if (chain === 'fwd'){
     for (let i = 0; i < n; i++) cur = transformOnce(cur, 1);
   } else {
-    for (let i = 0; i < MAX_K; i++) cur = transformOnce(cur, 1);
+    for (let i = 0; i < K; i++) cur = transformOnce(cur, 1);
     for (let i = 0; i < n; i++) cur = transformOnce(cur, -1);
   }
   return cur;
@@ -716,7 +742,7 @@ function addCard(grid, o){
   const stat = document.createElement('span');
   const full = o.st.pct >= 99.995;
   stat.className = 'stat' + (full ? ' ok' : '');
-  stat.textContent = (o.chain === 'rev' && o.n === MAX_K && full)
+  stat.textContent = (o.chain === 'rev' && o.n === rangeK() && full)
     ? '还原 ✓ 100%'
     : '一致 ' + o.st.pct.toFixed(1) + '%';
   meta.appendChild(idx); meta.appendChild(stat);
@@ -738,7 +764,7 @@ async function openFrame(chain, n){
   const url = toURL(data, state.W, state.H, state.W);
   const st = compare(state.data, data);
   $('#lbImg').src = url;
-  const tag = (chain === 'rev' && n === MAX_K && st.pct >= 99.995) ? ' · 已 100% 还原原图' : '';
+  const tag = (chain === 'rev' && n === rangeK() && st.pct >= 99.995) ? ' · 已 100% 还原原图' : '';
   $('#lbInfo').textContent = `${state.W}×${state.H} · 与原图一致率 ${st.pct.toFixed(3)}%${tag}`;
   $('#lbDl').onclick = () => saveURL(url, `obf_${chain}_${String(n).padStart(2, '0')}.png`);
 }
@@ -753,27 +779,28 @@ async function runAuto(){
   fwdGrid.innerHTML = ''; revGrid.innerHTML = '';
   const t0 = performance.now();
 
-  /* 混淆链：1 → MAX_K 次 */
+  const K = rangeK();
+  /* 混淆链：1 → K 次（K = 自动范围，默认 20） */
   let cur = orig.slice();
-  for (let i = 1; i <= MAX_K; i++){
+  for (let i = 1; i <= K; i++){
     cur = transformOnce(cur, 1);
     addCard(fwdGrid, { chain: 'fwd', n: i, st: compare(orig, cur), url: thumbURL(cur, W, H, 240) });
-    setProgress(i / (MAX_K * 2), `混淆链 ${i}/${MAX_K} 次`);
+    setProgress(i / (K * 2), `混淆链 ${i}/${K} 次`);
     if (i % 2 === 0) await tick();
   }
 
-  /* 解混淆链：从第 MAX_K 次混淆结果逐次解 1 → MAX_K 次 */
+  /* 解混淆链：从第 K 次混淆结果逐次解 1 → K 次 */
   let rc = cur.slice();
-  for (let s = 1; s <= MAX_K; s++){
+  for (let s = 1; s <= K; s++){
     rc = transformOnce(rc, -1);
     addCard(revGrid, { chain: 'rev', n: s, st: compare(orig, rc), url: thumbURL(rc, W, H, 240) });
-    setProgress((MAX_K + s) / (MAX_K * 2), `解混淆链 ${s}/${MAX_K} 次`);
+    setProgress((K + s) / (K * 2), `解混淆链 ${s}/${K} 次`);
     if (s % 2 === 0) await tick();
   }
 
   const ms = Math.round(performance.now() - t0);
   const lastPct = compare(orig, rc).pct;
-  setProgress(1, `完成 · ${ms} ms · 第 ${MAX_K} 次解混淆还原率 ${lastPct.toFixed(2)}%`);
+  setProgress(1, `完成 · ${ms} ms · 第 ${K} 次解混淆还原率 ${lastPct.toFixed(2)}%`);
   state.busy = false; setBusyUI(false);
 }
 
@@ -901,7 +928,7 @@ async function showAutoBest(c, tiedN){
   const rows = [
     ['清晰度', c.score.toFixed(2) + ' 分（MAD ' + c.mad.toFixed(2) + '）'],
     ['与载入图一致率', st.pct.toFixed(2) + '%'],
-    ['候选总数', (1 + MAX_K * 2) + ' = 原样 1 + 混淆 ' + MAX_K + ' + 解混淆 ' + MAX_K]
+    ['候选总数', (1 + rangeK() * 2) + ' = 原样 1 + 混淆 ' + rangeK() + ' + 解混淆 ' + rangeK()]
   ];
   if (tiedN > 1) rows.push(['并列最优', tiedN + ' 张（分数相同，请点开对比）']);
   rows.forEach(([k, v]) => {
@@ -921,6 +948,7 @@ async function runAutoDecode(){
   if (!state.data){ setProgress(0, '请先载入图片'); return; }
   state.busy = true; setBusyUI(true);
   const W = state.W, H = state.H, base = state.data;
+  const K = rangeK();
   const list = [];
   const push = (action, k, data) => {
     const r = madScore(data, W, H);
@@ -929,17 +957,17 @@ async function runAutoDecode(){
 
   push('none', 0, base);
   let cur = base;
-  for (let k = 1; k <= MAX_K; k++){
+  for (let k = 1; k <= K; k++){
     cur = transformOnce(cur, 1);
     push('enc', k, cur);
-    setProgress(k / (MAX_K * 2) * 0.9, '自动解码：混淆候选 ' + k + '/' + MAX_K);
+    setProgress(k / (K * 2) * 0.9, '自动解码：混淆候选 ' + k + '/' + K);
     if (k % 4 === 0) await tick();
   }
   cur = base;
-  for (let k = 1; k <= MAX_K; k++){
+  for (let k = 1; k <= K; k++){
     cur = transformOnce(cur, -1);
     push('dec', k, cur);
-    setProgress((MAX_K + k) / (MAX_K * 2) * 0.9, '自动解码：解混淆候选 ' + k + '/' + MAX_K);
+    setProgress((K + k) / (K * 2) * 0.9, '自动解码：解混淆候选 ' + k + '/' + K);
     if (k % 4 === 0) await tick();
   }
 
@@ -959,7 +987,7 @@ async function runAutoDecode(){
   grid.innerHTML = '';
   list.forEach((c, i) => addAutoCard(grid, i, c, top - c.score <= AUTO_TOL));
 
-  $('#autoNote').textContent = (1 + MAX_K * 2) + ' 个候选 · 最高 ' + top.toFixed(2) + ' 分' + (tiedN > 1 ? ' · 并列最优 ' + tiedN + ' 张' : '');
+  $('#autoNote').textContent = (1 + rangeK() * 2) + ' 个候选 · 最高 ' + top.toFixed(2) + ' 分' + (tiedN > 1 ? ' · 并列最优 ' + tiedN + ' 张' : '');
   $('#autoSec').hidden = false;
 
   await showAutoBest(list[0], tiedN);
@@ -992,7 +1020,7 @@ async function runShotDecode(){
   const W = state.W, H = state.H;
   const t0 = performance.now();
   let out = null;
-  try { out = scanShot(state.data, W, H); }
+  try { out = scanShot(state.data, W, H, rangeK()); }
   catch (e) { out = { ok: false, reason: 'error: ' + e.message, det: null, rect: null, res: null, tweak: false }; }
 
   const sec = $('#shotSec');
@@ -1034,7 +1062,7 @@ async function runShotDecode(){
   addRow('结果', out.ok
     ? '已识别并还原'
     : (noGain
-      ? ('已定位图块，但解混淆 1–' + MAX_K + ' 次均未见清晰化（图块可能被缩放/压缩，或本身未混淆）')
+      ? ('已定位图块，但解混淆 1–' + rangeK() + ' 次均未见清晰化（图块可能被缩放/压缩，或本身未混淆）')
       : '已定位图块并尝试解混淆，清晰度未达阈值（图块可能被缩放/压缩）'));
   addRow('裁剪框', 'x=' + rect.x + ', y=' + rect.y + ', ' + rect.w + '×' + rect.h + (out.tweak ? '（边界已微调 ±1/±2）' : ''));
   if (res){
@@ -1094,10 +1122,11 @@ async function runShotDecode(){
       : '未生成候选');
     await tick();
 
-    /* ③ 自动模式：1–100 混淆链 + 1–100 解混淆链 */
+    /* ③ 自动模式：1–K 混淆链 + 1–K 解混淆链（K = 自动范围，默认 20） */
     const tAuto = performance.now();
+    const K3 = rangeK();
     await runAuto();
-    flowLog('③ 自动模式', '已生成 混淆链 1–' + MAX_K + ' 次 与 解混淆链 1–' + MAX_K + ' 次，共 ' + (MAX_K * 2) +
+    flowLog('③ 自动模式', '已生成 混淆链 1–' + K3 + ' 次 与 解混淆链 1–' + K3 + ' 次，共 ' + (K3 * 2) +
       ' 张一览 · ' + Math.round(performance.now() - tAuto) + ' ms');
     setProgress(1, '流程完成：① 裁剪替换 → ② 自动解码 → ③ 自动模式（详见「处理日志」）');
   }
@@ -1161,6 +1190,11 @@ window.addEventListener('paste', (e) => {
 $('#maxSide').addEventListener('change', () => {
   if (state.img && !state.busy) buildSource(state.img);
 });
+$('#range').addEventListener('change', () => {
+  updateRangeLabels();
+  setProgress(0, '自动范围已改为 1–' + rangeK() + ' 次，请重新执行');
+});
+updateRangeLabels();
 $('#btnAuto').addEventListener('click', runAuto);
 $('#btnAutoDecode').addEventListener('click', runAutoDecode);
 $('#btnShot').addEventListener('click', runShotDecode);

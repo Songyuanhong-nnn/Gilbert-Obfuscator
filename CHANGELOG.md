@@ -2,6 +2,20 @@
 
 All notable changes to Gilbert Obfuscator are documented in this file.
 
+## [1.2.0] – 2026-12-18
+
+### Changed
+- **Default range is now 20 (upper bound stays 100)**: added `DEFAULT_K = 20` alongside `MAX_K = 100`, plus a new “自动范围（默认 20 · 上限 100）” selector with 16 / 20 / 100.
+  - Auto mode: default 1–20 + 1–20 (40 thumbnails); pick 100 for the full 1–100 (200 thumbnails).
+  - Auto decode: default 41 candidates (1 + 20 + 20); pick 100 → 201.
+  - Screenshot decode: de-obfuscation search follows the range (`scanShot(..., kLimit)`), default 1–20.
+  - Manual single mode N stays 1–100. Labels and “restored at round N” checks follow the selected range.
+- **Embedded runnable site**: the project landing page (repo `docs/index.html` and the HuiYE personal-site sub-site `gilbert-obfuscator/`) now embeds the full tool in-page via iframe, so visitors can run it directly from the website. Personal main site (HuiYE) project & sub-site cards and the root profile site (Songyuanhong-nnn.github.io) gained entries.
+- **Releases**: no new release for 1.2.0 — GitHub Releases stays at `v1.1.0` (with `GilbertObfuscator-v1.1.0.html`); v1.2.0 ships via `main` + websites.
+- Docs: `docs/RELEASE_NOTES_v1.2.0.md` (processing log), README / USAGE / ALGORITHM updated.
+
+[1.2.0]: https://github.com/Songyuanhong-nnn/Gilbert-Obfuscator
+
 ## [1.1.0] – 2026-12-18
 
 ### Added
